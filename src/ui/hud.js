@@ -31,7 +31,7 @@ export function iniciarHud() {
 
     if (info.valida) {
       cardFeedback.classList.add('estado-valido');
-      feedbackIcone.textContent = confirmado ? 'check_circle' : 'highlight_mouse_cursor';
+      feedbackIcone.textContent = confirmado ? 'star' : 'info';
       feedbackTitulo.textContent = confirmado
         ? `${posTexto} selecionada`
         : `${posTexto} livre`;
@@ -40,7 +40,7 @@ export function iniciarHud() {
         : info.motivo;
     } else {
       cardFeedback.classList.add('estado-invalido');
-      feedbackIcone.textContent = 'error';
+      feedbackIcone.textContent = 'warning';
       feedbackTitulo.textContent = `${posTexto} não permite esta peça`;
       feedbackDetalhe.textContent = `${info.motivo} Nenhuma moeda foi descontada.`;
     }

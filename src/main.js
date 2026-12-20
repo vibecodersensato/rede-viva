@@ -24,10 +24,14 @@ function iniciar() {
   try {
     const hud = iniciarHud();
 
+    const temaEscuro =
+      window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const bgCanvas = temaEscuro ? '#15130e' : '#fef9ef';
+
     const config = {
       type: Phaser.AUTO,
       parent: 'game-root',
-      backgroundColor: '#fef9ef',
+      backgroundColor: bgCanvas,
       pixelArt: true,
       antialias: false,
       roundPixels: true,

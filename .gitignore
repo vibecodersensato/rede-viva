@@ -9,7 +9,10 @@ __MACOSX/
 Thumbs.db
 *.log
 
-# TODO(projeto): entradas específicas da stack
+# Stack entries (Node.js / Vite / Vitest)
+node_modules/
+dist/
+coverage/
 
 # Local tooling, never published
 AGENTS.md

@@ -1,0 +1,85 @@
+:root {
+  --color-primary: #005e96;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0277bd;
+  --color-network-cyan: #00b4d8;
+  --color-on-network-cyan: #002233;
+  --color-bottleneck-orange: #e65100;
+  --color-on-bottleneck-orange: #1b1b1b;
+
+  --color-ground-sage: #c5d8b6;
+  --color-ground-sand: #ede4d0;
+  --color-river-blue: #7cc6e8;
+  --color-building-terracotta: #c2593f;
+  --color-building-ochre: #d9822b;
+  --color-star-gold: #d97706;
+  --color-on-star-gold: #2a2a2a;
+
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-bg: #fef9ef;
+  --color-on-bg: #1d1c16;
+  --color-surface-lowest: #ffffff;
+  --color-surface-low: #f8f3e9;
+  --color-surface-container: #f3ede3;
+  --color-surface-high: #ede8de;
+  --color-surface-highest: #e7e2d8;
+  --color-on-surface-variant: #404751;
+  --color-outline-variant: #c0c7d2;
+
+  --font-display: 'Pixelify Sans', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+  --font-mono: 'Red Hat Mono', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --motion-state: 100ms ease-out;
+  --motion-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-primary: #99cbff;
+    --color-on-primary: #003355;
+    --color-error: #ffb4ab;
+    --color-bg: #15130e;
+    --color-on-bg: #e7e2d8;
+    --color-surface-lowest: #1d1c16;
+    --color-surface-low: #1d1c16;
+    --color-surface-container: #21201a;
+    --color-surface-high: #2c2a24;
+    --color-surface-highest: #37352e;
+    --color-on-surface-variant: #c0c7d2;
+    --color-outline-variant: #404751;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-primary: #99cbff;
+  --color-on-primary: #003355;
+  --color-error: #ffb4ab;
+  --color-bg: #15130e;
+  --color-on-bg: #e7e2d8;
+  --color-surface-lowest: #1d1c16;
+  --color-surface-low: #1d1c16;
+  --color-surface-container: #21201a;
+  --color-surface-high: #2c2a24;
+  --color-surface-highest: #37352e;
+  --color-on-surface-variant: #c0c7d2;
+  --color-outline-variant: #404751;
+}

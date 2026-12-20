@@ -1,0 +1,46 @@
+{
+  "id": "fase-12",
+  "nome": "Cidade inteira",
+  "conceito": "Combinando fibra, roteadores e antena",
+  "mapa": {
+    "largura": 9,
+    "altura": 7,
+    "celulasBloqueadas": [
+      { "x": 5, "y": 0, "tipo": "rio" },
+      { "x": 5, "y": 1, "tipo": "rio" },
+      { "x": 5, "y": 2, "tipo": "rio" },
+      { "x": 5, "y": 3, "tipo": "rio" },
+      { "x": 5, "y": 4, "tipo": "rio" },
+      { "x": 5, "y": 5, "tipo": "rio" },
+      { "x": 5, "y": 6, "tipo": "rio" }
+    ]
+  },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 3 },
+    { "id": "hospital-1", "tipo": "hospital", "x": 2, "y": 1 },
+    { "id": "casa-2", "tipo": "casa", "x": 6, "y": 3 },
+    { "id": "escola-1", "tipo": "escola", "x": 0, "y": 6 },
+    { "id": "casa-1", "tipo": "casa", "x": 2, "y": 5 }
+  ],
+  "orcamento": 35,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador", "antena"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 29,
+    "especial": { "tipo": "hospital-100" }
+  },
+  "dica": "Separe o hospital e a casa do outro lado do rio do ramal da escola para nao criar gargalo.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 3 },
+      { "tipo": "roteador", "x": 2, "y": 3 },
+      { "tipo": "fibra", "x": 2, "y": 2 },
+      { "tipo": "cabo-comum", "x": 3, "y": 3 },
+      { "tipo": "antena", "x": 4, "y": 3 },
+      { "tipo": "fibra", "x": 0, "y": 4 },
+      { "tipo": "roteador", "x": 0, "y": 5 },
+      { "tipo": "cabo-comum", "x": 1, "y": 5 }
+    ]
+  }
+}

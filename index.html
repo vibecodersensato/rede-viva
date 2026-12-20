@@ -28,6 +28,22 @@
             </select>
           </label>
 
+          <div class="acoes-edicao" role="group" aria-label="Ações da rede">
+            <button id="btn-desfazer" class="btn-icone" type="button" title="Desfazer" aria-label="Desfazer última ação" disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+            </button>
+            <button id="btn-refazer" class="btn-icone" type="button" title="Refazer" aria-label="Refazer ação" disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">redo</span>
+            </button>
+            <button id="btn-limpar" class="btn-icone" type="button" title="Limpar tudo" aria-label="Limpar toda a montagem">
+              <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+            </button>
+            <button id="btn-ligar" class="btn-primario" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              <span>Ligar rede</span>
+            </button>
+          </div>
+
           <div class="zoom-grupo" role="group" aria-label="Controles de visão">
             <button id="btn-zoom-out" class="btn-icone" type="button" title="Afastar" aria-label="Afastar visão">
               <span class="material-symbols-outlined" aria-hidden="true">zoom_out</span>
@@ -83,11 +99,44 @@
             <span class="peca-custo">devolve</span>
           </button>
         </div>
-        <div class="saldo-indicador" aria-label="Saldo atual">
-          <span class="saldo-label">Saldo</span>
-          <strong id="saldo-valor" class="saldo-valor">5</strong>
+        <div class="resumo-grupo" aria-label="Resumo da rede">
+          <div class="saldo-indicador" aria-label="Saldo restante">
+            <span class="saldo-label">Saldo</span>
+            <strong id="saldo-valor" class="saldo-valor">5</strong>
+          </div>
+          <div class="saldo-indicador" aria-label="Gasto atual">
+            <span class="saldo-label">Gasto</span>
+            <strong id="gasto-valor" class="saldo-valor">0</strong>
+          </div>
+          <div class="saldo-indicador" aria-label="Prédios pendentes">
+            <span class="saldo-label">Faltam</span>
+            <strong id="pendentes-valor" class="saldo-valor">1</strong>
+          </div>
         </div>
       </footer>
+    </div>
+
+    <div id="modal-limpar" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-limpar-titulo">
+        <h2 id="modal-limpar-titulo" class="modal-titulo">Limpar toda a montagem?</h2>
+        <p class="modal-texto">Todas as peças colocadas nesta fase serão removidas e o saldo voltará ao inicial.</p>
+        <div class="modal-acoes">
+          <button id="btn-limpar-cancelar" class="btn-secundario" type="button">Cancelar</button>
+          <button id="btn-limpar-confirmar" class="btn-primario" type="button">Limpar tudo</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-pendentes" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-pendentes-titulo">
+        <h2 id="modal-pendentes-titulo" class="modal-titulo">Alguns prédios ainda não estão ligados</h2>
+        <p id="modal-pendentes-texto" class="modal-texto"></p>
+        <ul id="modal-pendentes-lista" class="modal-lista"></ul>
+        <div class="modal-acoes">
+          <button id="btn-pendentes-voltar" class="btn-secundario" type="button">Voltar</button>
+          <button id="btn-pendentes-continuar" class="btn-primario" type="button">Testar mesmo assim</button>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.js"></script>

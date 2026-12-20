@@ -17,6 +17,14 @@ import {
   refazer,
   registrarEstado,
 } from '../logic/historico.js';
+import {
+  alternarPausaPlayback,
+  alternarVelocidadePlayback,
+  avancarPlayback,
+  criarEstadoPlayback,
+  encerrarPlayback,
+  obterSnapshotVisual,
+} from '../logic/playback.js';
 import { simularRede } from '../logic/simulacao.js';
 import {
   clampCameraTarget,
@@ -71,6 +79,8 @@ export class JogoScene extends Phaser.Scene {
     this.ferramentaAtual = 'cabo-comum';
     this.historico = criarHistorico(fase01);
     this.estadoRede = this.historico.presente;
+    this.playback = encerrarPlayback();
+    this.velocidadePreferida = 1;
     this.zoomIndex = 0;
     this.celulaDestacada = null;
     this.arrastando = false;
@@ -111,6 +121,7 @@ export class JogoScene extends Phaser.Scene {
     const fase = this.getFaseAtual();
     this.historico = criarHistorico(fase);
     this.estadoRede = this.historico.presente;
+    this.playback = encerrarPlayback();
     this.celulaDestacada = null;
     this.mapaVisual.renderizar(fase);
     this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
@@ -123,8 +134,70 @@ export class JogoScene extends Phaser.Scene {
 
     this.callbacks.onMapChange?.(fase);
     this.emitirEstadoRede();
+    this.emitirEstadoPlayback();
     this.callbacks.onZoomChange?.(NIVEIS_ZOOM[this.zoomIndex]);
     this.callbacks.onCellHighlight?.(null);
+  }
+
+  update(_time, delta) {
+    if (!this.playback || this.playback.modo !== 'rodando') return;
+    const deltaSeguro = Math.min(100, Math.max(0, delta));
+    const { estado, mudouBatida, concluiu } = avancarPlayback(this.playback, deltaSeguro);
+    this.playback = estado;
+
+    const snapshot = obterSnapshotVisual(this.playback);
+    this.mapaVisual.renderizarSimulacao(snapshot);
+
+    if (mudouBatida || concluiu) {
+      this.emitirEstadoPlayback();
+    }
+  }
+
+  emitirEstadoPlayback() {
+    this.callbacks.onPlaybackChange?.(this.playback);
+  }
+
+  iniciarSimulacao() {
+    const fase = this.getFaseAtual();
+    const resultado = simularRede(fase, { pecas: this.estadoRede.pecas });
+    this.playback = criarEstadoPlayback(resultado, this.velocidadePreferida);
+    this.mapaVisual.destacarCelula(null, null, false, false);
+    this.mapaVisual.renderizarSimulacao(obterSnapshotVisual(this.playback));
+    this.emitirEstadoPlayback();
+    return resultado;
+  }
+
+  repetirSimulacao() {
+    return this.iniciarSimulacao();
+  }
+
+  alternarPausaSimulacao() {
+    if (!this.playback || this.playback.modo === 'inativo' || this.playback.modo === 'concluido') {
+      return;
+    }
+    this.playback = alternarPausaPlayback(this.playback);
+    this.emitirEstadoPlayback();
+  }
+
+  alternarVelocidadeSimulacao() {
+    if (this.playback && this.playback.modo !== 'inativo') {
+      this.playback = alternarVelocidadePlayback(this.playback);
+      this.velocidadePreferida = this.playback.velocidade;
+      this.emitirEstadoPlayback();
+      return this.velocidadePreferida;
+    }
+    this.velocidadePreferida = this.velocidadePreferida === 2 ? 1 : 2;
+    return this.velocidadePreferida;
+  }
+
+  encerrarSimulacao() {
+    this.playback = encerrarPlayback();
+    this.mapaVisual.limparSimulacao();
+    this.emitirEstadoPlayback();
+  }
+
+  simulacaoAtiva() {
+    return Boolean(this.playback && (this.playback.modo === 'rodando' || this.playback.modo === 'pausado'));
   }
 
   emitirEstadoRede() {
@@ -140,6 +213,9 @@ export class JogoScene extends Phaser.Scene {
 
   desfazerAcao() {
     if (!podeDesfazer(this.historico)) return;
+    if (this.playback && this.playback.modo !== 'inativo') {
+      this.encerrarSimulacao();
+    }
     this.historico = desfazer(this.historico);
     this.estadoRede = this.historico.presente;
     this.mapaVisual.renderizarPecas(this.getFaseAtual(), this.estadoRede.pecas, this.estadoRede.avisos);
@@ -148,6 +224,9 @@ export class JogoScene extends Phaser.Scene {
 
   refazerAcao() {
     if (!podeRefazer(this.historico)) return;
+    if (this.playback && this.playback.modo !== 'inativo') {
+      this.encerrarSimulacao();
+    }
     this.historico = refazer(this.historico);
     this.estadoRede = this.historico.presente;
     this.mapaVisual.renderizarPecas(this.getFaseAtual(), this.estadoRede.pecas, this.estadoRede.avisos);
@@ -155,6 +234,9 @@ export class JogoScene extends Phaser.Scene {
   }
 
   limparTudo() {
+    if (this.playback && this.playback.modo !== 'inativo') {
+      this.encerrarSimulacao();
+    }
     const fase = this.getFaseAtual();
     this.historico = limparRede(fase, this.historico);
     this.estadoRede = this.historico.presente;
@@ -317,6 +399,14 @@ export class JogoScene extends Phaser.Scene {
 
       if (ehToque(pointer) && !mesmaCelula) {
         this.destacarNoPonteiro(pointer, false);
+        return;
+      }
+
+      if (this.simulacaoAtiva()) {
+        this.callbacks.onEditBlockedDuringPlayback?.({
+          modo: this.playback.modo,
+          batidaAtual: this.playback.batidaAtual,
+        });
         return;
       }
 

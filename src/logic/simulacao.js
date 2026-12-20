@@ -144,10 +144,14 @@ export function simularRede(fase, rede, opcoes = {}) {
 
   const statsTrechos = new Map();
   for (const aresta of grafo.arestas) {
+    const noDe = grafo.nos.get(aresta.de);
+    const noPara = grafo.nos.get(aresta.para);
     statsTrechos.set(aresta.id, {
       id: aresta.id,
       de: aresta.de,
       para: aresta.para,
+      dePos: noDe ? { x: noDe.x, y: noDe.y } : null,
+      paraPos: noPara ? { x: noPara.x, y: noPara.y } : null,
       tipo: aresta.tipo,
       capacidade: aresta.capacidade,
       rompido: aresta.rompido,
@@ -163,6 +167,7 @@ export function simularRede(fase, rede, opcoes = {}) {
   let proximoPacoteId = 1;
   let filaPacotes = [];
   const historicoBatidas = [];
+  const detalhesBatidas = [];
 
   for (let batida = 1; batida <= totalBatidas; batida++) {
     // 1. Gerar novos pacotes demandados nesta batida
@@ -186,6 +191,9 @@ export function simularRede(fase, rede, opcoes = {}) {
 
     const usoAresta = new Map();
     const usoGrupo = new Map();
+    const esperaArestaBatida = new Map();
+    const gargaloArestaBatida = new Set();
+    const fluxosMap = new Map();
     const proximaFila = [];
     let entreguesBatida = 0;
     let perdidosBatida = 0;
@@ -206,6 +214,21 @@ export function simularRede(fase, rede, opcoes = {}) {
           st.enviados += 1;
           const usoAtual = usoAresta.get(aresta.id);
           if (usoAtual > st.picoUso) st.picoUso = usoAtual;
+        }
+        const chaveFluxo = `${pacote.predio.tipo}|${rota.nos.join('>')}`;
+        const fluxoExistente = fluxosMap.get(chaveFluxo);
+        if (fluxoExistente) {
+          fluxoExistente.quantidade += 1;
+        } else {
+          fluxosMap.set(chaveFluxo, {
+            rotaNos: rota.nos,
+            rotaCoords: rota.nos.map((noId) => {
+              const no = grafo.nos.get(noId);
+              return no ? { x: no.x, y: no.y } : { x: 0, y: 0 };
+            }),
+            predioTipo: pacote.predio.tipo,
+            quantidade: 1
+          });
         }
         statsPredios.get(pacote.predio.id).entregues += 1;
         entreguesBatida += 1;
@@ -229,6 +252,8 @@ export function simularRede(fase, rede, opcoes = {}) {
           const st = statsTrechos.get(trechoCongestionado);
           st.gargalo = true;
           st.esperando += 1;
+          gargaloArestaBatida.add(trechoCongestionado);
+          esperaArestaBatida.set(trechoCongestionado, (esperaArestaBatida.get(trechoCongestionado) ?? 0) + 1);
         }
 
         if (pacote.espera >= limiteEspera) {
@@ -244,12 +269,43 @@ export function simularRede(fase, rede, opcoes = {}) {
       }
     }
 
+    const trechosBatida = [];
+    for (const aresta of grafo.arestas) {
+      if (aresta.virtual) continue;
+      const uso = usoAresta.get(aresta.id) ?? 0;
+      const esperando = esperaArestaBatida.get(aresta.id) ?? 0;
+      const gargalo = gargaloArestaBatida.has(aresta.id) || esperando > 0;
+      if (uso > 0 || esperando > 0 || gargalo) {
+        const st = statsTrechos.get(aresta.id);
+        trechosBatida.push({
+          id: aresta.id,
+          de: aresta.de,
+          para: aresta.para,
+          dePos: st.dePos,
+          paraPos: st.paraPos,
+          tipo: aresta.tipo,
+          capacidade: aresta.capacidade,
+          uso,
+          esperando,
+          gargalo
+        });
+      }
+    }
+
     filaPacotes = proximaFila;
     historicoBatidas.push({
       batida,
       entregues: entreguesBatida,
       perdidos: perdidosBatida,
       emEspera: filaPacotes.length
+    });
+    detalhesBatidas.push({
+      batida,
+      entregues: entreguesBatida,
+      perdidos: perdidosBatida,
+      emEspera: filaPacotes.length,
+      trechos: trechosBatida,
+      fluxos: Array.from(fluxosMap.values())
     });
   }
 
@@ -286,6 +342,7 @@ export function simularRede(fase, rede, opcoes = {}) {
     porPredio,
     trechos,
     trechoMaisUsado: trechosFisicos[0]?.id ?? null,
-    historicoBatidas
+    historicoBatidas,
+    detalhesBatidas
   };
 }

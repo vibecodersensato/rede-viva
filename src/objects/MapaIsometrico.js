@@ -16,6 +16,10 @@ const CORES = {
   hospital: { topo: 0xffffff, esq: 0xe7e2d8, dir: 0xc0c7d2, detalhe: 0xba1a1a },
   destaqueValido: 0x00b4d8,
   destaqueInvalido: 0xba1a1a,
+  gargaloLaranja: 0xe65100,
+  pacoteCasa: 0x00b4d8,
+  pacoteEscola: 0xd97706,
+  pacoteHospital: 0xba1a1a,
 };
 
 function drawDiamond(graphics, cx, cy, width, height, fill, stroke, lineWidth = 1) {
@@ -124,9 +128,23 @@ export class MapaIsometrico {
     this.scene = scene;
     this.sprites = [];
     this.pecasLayer = scene.add.graphics();
+    this.fluxoLayer = scene.add.graphics();
     this.avisosLayer = scene.add.graphics();
+    this.gargaloLayer = scene.add.graphics();
+    this.gargaloLabels = [];
+    this.ultimaChaveGargalos = null;
     this.cursor = scene.add.graphics();
     this.cursor.setVisible(false);
+  }
+
+  limparSimulacao() {
+    this.fluxoLayer.clear();
+    this.gargaloLayer.clear();
+    for (const label of this.gargaloLabels) {
+      label.destroy();
+    }
+    this.gargaloLabels = [];
+    this.ultimaChaveGargalos = null;
   }
 
   limpar() {
@@ -136,8 +154,132 @@ export class MapaIsometrico {
     this.sprites = [];
     this.pecasLayer.clear();
     this.avisosLayer.clear();
+    this.limparSimulacao();
     this.cursor.clear();
     this.cursor.setVisible(false);
+  }
+
+  renderizarSimulacao(snapshot) {
+    if (!snapshot) {
+      this.limparSimulacao();
+      return;
+    }
+
+    this.fluxoLayer.clear();
+
+    const centro = (pos) => {
+      const iso = gridToIso(pos.x, pos.y);
+      return { x: iso.x, y: iso.y + TILE_HEIGHT / 2 };
+    };
+
+    const gargalos = [];
+
+    // 1. Destaque de trechos congestionados (gargalo)
+    for (const trecho of snapshot.trechos ?? []) {
+      if (!trecho.gargalo || !trecho.dePos || !trecho.paraPos) continue;
+      const p1 = centro(trecho.dePos);
+      const p2 = centro(trecho.paraPos);
+      this.fluxoLayer.lineStyle(6, CORES.gargaloLaranja, 0.92);
+      this.fluxoLayer.beginPath();
+      this.fluxoLayer.moveTo(p1.x, p1.y);
+      this.fluxoLayer.lineTo(p2.x, p2.y);
+      this.fluxoLayer.strokePath();
+      gargalos.push({ trecho, p1, p2 });
+    }
+
+    // 2. Pacotes circulando ao longo das rotas ativas da batida
+    const progresso = Math.max(0, Math.min(1, snapshot.progresso ?? 0));
+    for (const fluxo of snapshot.fluxos ?? []) {
+      const coords = fluxo.rotaCoords ?? [];
+      if (coords.length < 2) continue;
+
+      const totalSegmentos = coords.length - 1;
+      const posGlobal = progresso * totalSegmentos;
+      const indiceSeg = Math.min(totalSegmentos - 1, Math.floor(posGlobal));
+      const t = posGlobal - indiceSeg;
+      const a = centro(coords[indiceSeg]);
+      const b = centro(coords[indiceSeg + 1]);
+      const px = a.x + (b.x - a.x) * t;
+      const py = a.y + (b.y - a.y) * t - 4;
+
+      if (fluxo.predioTipo === 'hospital') {
+        this.fluxoLayer.fillStyle(CORES.pacoteHospital, 1);
+        this.fluxoLayer.beginPath();
+        this.fluxoLayer.moveTo(px, py - 5);
+        this.fluxoLayer.lineTo(px + 5, py);
+        this.fluxoLayer.lineTo(px, py + 5);
+        this.fluxoLayer.lineTo(px - 5, py);
+        this.fluxoLayer.closePath();
+        this.fluxoLayer.fillPath();
+        this.fluxoLayer.lineStyle(1.5, 0xffffff, 1);
+        this.fluxoLayer.strokePath();
+      } else if (fluxo.predioTipo === 'escola') {
+        this.fluxoLayer.fillStyle(CORES.pacoteEscola, 1);
+        this.fluxoLayer.fillRect(px - 4, py - 4, 8, 8);
+        this.fluxoLayer.lineStyle(1.5, 0xffffff, 1);
+        this.fluxoLayer.strokeRect(px - 4, py - 4, 8, 8);
+      } else {
+        this.fluxoLayer.fillStyle(CORES.pacoteCasa, 1);
+        this.fluxoLayer.fillCircle(px, py, 4.5);
+        this.fluxoLayer.lineStyle(1.5, 0xffffff, 1);
+        this.fluxoLayer.strokeCircle(px, py, 4.5);
+      }
+    }
+
+    this.fluxoLayer.setDepth(5500);
+
+    // 3. Icone de alerta e numeros apenas quando o conjunto de gargalos mudar
+    const chaveGargalos = `${snapshot.ehFinal ? 'F' : 'B'}${snapshot.batida}|${gargalos
+      .map((g) => `${g.trecho.id}:${g.trecho.uso}:${g.trecho.esperando}`)
+      .join(',')}`;
+
+    if (chaveGargalos === this.ultimaChaveGargalos) return;
+
+    this.gargaloLayer.clear();
+    for (const label of this.gargaloLabels) {
+      label.destroy();
+    }
+    this.gargaloLabels = [];
+    this.ultimaChaveGargalos = chaveGargalos;
+
+    for (const { trecho, p1, p2 } of gargalos) {
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2 - 16;
+
+      // Triangulo de alerta laranja com contorno branco
+      this.gargaloLayer.fillStyle(CORES.gargaloLaranja, 1);
+      this.gargaloLayer.beginPath();
+      this.gargaloLayer.moveTo(mx, my - 10);
+      this.gargaloLayer.lineTo(mx + 9, my + 5);
+      this.gargaloLayer.lineTo(mx - 9, my + 5);
+      this.gargaloLayer.closePath();
+      this.gargaloLayer.fillPath();
+      this.gargaloLayer.lineStyle(1.5, 0xffffff, 1);
+      this.gargaloLayer.strokePath();
+
+      // Exclamacao interna
+      this.gargaloLayer.fillStyle(0xffffff, 1);
+      this.gargaloLayer.fillRect(mx - 1, my - 4, 2, 5);
+      this.gargaloLayer.fillRect(mx - 1, my + 2, 2, 2);
+
+      const texto = snapshot.ehFinal
+        ? `pico ${trecho.uso}/${trecho.capacidade} · +${trecho.esperando}`
+        : `${trecho.uso}/${trecho.capacidade} · +${trecho.esperando}`;
+
+      const label = this.scene.add.text(mx, my - 18, texto, {
+        fontFamily: 'Red Hat Mono, monospace',
+        fontSize: '10px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        backgroundColor: '#e65100',
+        padding: { x: 4, y: 2 },
+      });
+      label.setOrigin(0.5, 0.5);
+      label.setDepth(6600);
+      this.gargaloLabels.push(label);
+    }
+
+    this.gargaloLayer.setDepth(6500);
   }
 
   renderizarPecas(fase, pecas = [], avisos = []) {

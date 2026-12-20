@@ -80,3 +80,16 @@ export function alternarModoProfessor(progresso, ativo) {
     modoProfessor: proximoValor,
   };
 }
+
+/**
+ * Retorna o id da fase mais avancada atualmente liberada para o jogador.
+ */
+export function obterUltimaFaseLiberadaId(progresso) {
+  let ultima = FASES[0].id;
+  for (let i = 0; i < FASES.length; i += 1) {
+    if (faseLiberada(progresso, i)) {
+      ultima = FASES[i].id;
+    }
+  }
+  return ultima;
+}

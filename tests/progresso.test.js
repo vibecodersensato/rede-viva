@@ -4,6 +4,7 @@ import {
   criarProgressoInicial,
   faseLiberada,
   obterRegistroFase,
+  obterUltimaFaseLiberadaId,
   registrarResultadoFase,
   totalEstrelas,
 } from '../src/logic/progresso.js';
@@ -89,5 +90,21 @@ describe('progresso das fases e modo professor', () => {
     expect(faseLiberada(progresso, 0)).toBe(true);
     expect(faseLiberada(progresso, 1)).toBe(false);
     expect(faseLiberada(progresso, 11)).toBe(false);
+    expect(obterUltimaFaseLiberadaId(progresso)).toBe('fase-01');
+  });
+
+  it('retorna a fase mais avancada desbloqueada no progresso real', () => {
+    let progresso = criarProgressoInicial();
+    progresso = registrarResultadoFase(
+      progresso,
+      'fase-01',
+      { objetivoCumprido: true, estrelas: 2, custoTotal: 2 },
+      { pecas: [{ tipo: 'cabo-comum', x: 1, y: 1 }] }
+    );
+    expect(obterUltimaFaseLiberadaId(progresso)).toBe('fase-02');
+    progresso = alternarModoProfessor(progresso, true);
+    expect(obterUltimaFaseLiberadaId(progresso)).toBe('fase-12');
+    progresso = alternarModoProfessor(progresso, false);
+    expect(obterUltimaFaseLiberadaId(progresso)).toBe('fase-02');
   });
 });

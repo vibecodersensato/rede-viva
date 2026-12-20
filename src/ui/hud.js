@@ -3,6 +3,7 @@ import {
   FASES,
   TOTAL_ESTRELAS_CAMPANHA,
   listarCriteriosEstrelas,
+  obterIndiceFase,
   obterNumeroFase,
   obterProximaFaseId,
 } from '../logic/fases.js';
@@ -13,7 +14,9 @@ import {
 import {
   alternarModoProfessor,
   criarProgressoInicial,
+  faseLiberada,
   obterRegistroFase,
+  obterUltimaFaseLiberadaId,
   registrarResultadoFase,
   totalEstrelas,
 } from '../logic/progresso.js';
@@ -136,6 +139,13 @@ export function iniciarHud() {
     },
     onAlternarModoProfessor(ativo) {
       progresso = alternarModoProfessor(progresso, ativo);
+      if (!ativo) {
+        const idxAtual = obterIndiceFase(faseAtualId);
+        if (idxAtual >= 0 && !faseLiberada(progresso, idxAtual)) {
+          const destino = obterUltimaFaseLiberadaId(progresso);
+          cenaAtual?.carregarMapa(destino);
+        }
+      }
       painelMapa.atualizar(progresso, faseAtualId);
     },
   });

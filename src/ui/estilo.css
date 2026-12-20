@@ -169,6 +169,14 @@ body {
   border-color: var(--color-network-cyan);
 }
 
+.card-feedback.estado-aviso {
+  border-color: var(--color-bottleneck-orange);
+}
+
+.card-feedback.estado-aviso .feedback-icone {
+  color: var(--color-bottleneck-orange);
+}
+
 .feedback-icone {
   color: var(--color-primary);
   flex-shrink: 0;

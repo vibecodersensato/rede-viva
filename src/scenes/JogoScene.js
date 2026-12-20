@@ -3,6 +3,12 @@ import fase01 from '../data/fase-01.json';
 import fase02 from '../data/fase-02.json';
 import fase03 from '../data/fase-03.json';
 import {
+  FERRAMENTA_REMOVER,
+  criarEstadoRede,
+  obterPeca,
+  tentarAplicarAcao,
+} from '../logic/construcao.js';
+import {
   clampCameraTarget,
   getMapBounds,
   isoToGrid,
@@ -53,6 +59,7 @@ export class JogoScene extends Phaser.Scene {
     super('JogoScene');
     this.mapaAtualId = 'fase-01';
     this.ferramentaAtual = 'cabo-comum';
+    this.estadoRede = criarEstadoRede(fase01);
     this.zoomIndex = 0;
     this.celulaDestacada = null;
     this.arrastando = false;
@@ -91,16 +98,19 @@ export class JogoScene extends Phaser.Scene {
     if (!MAPAS_DISPONIVEIS[idMapa]) return;
     this.mapaAtualId = idMapa;
     const fase = this.getFaseAtual();
+    this.estadoRede = criarEstadoRede(fase);
     this.celulaDestacada = null;
     this.mapaVisual.renderizar(fase);
+    this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
 
     const { largura, altura } = fase.mapa;
     this.bounds = getMapBounds(largura, altura);
-    this.zoomIndex = largura >= 15 ? 0 : 0;
+    this.zoomIndex = 0;
     this.cameras.main.setZoom(NIVEIS_ZOOM[this.zoomIndex]);
     this.centralizarCamera();
 
     this.callbacks.onMapChange?.(fase);
+    this.callbacks.onNetworkChange?.(this.estadoRede);
     this.callbacks.onZoomChange?.(NIVEIS_ZOOM[this.zoomIndex]);
     this.callbacks.onCellHighlight?.(null);
   }
@@ -162,7 +172,22 @@ export class JogoScene extends Phaser.Scene {
   destacarNoPonteiro(pointer, confirmada = false) {
     const { col, row } = this.obterCelulaNoPonteiro(pointer);
     const fase = this.getFaseAtual();
-    const resultado = validarCelula(fase, col, row, this.ferramentaAtual);
+    const existente = obterPeca(this.estadoRede, col, row);
+    const ehRemover =
+      this.ferramentaAtual === FERRAMENTA_REMOVER ||
+      (existente && existente.tipo === this.ferramentaAtual);
+    const resultado = ehRemover
+      ? {
+          valida: Boolean(existente),
+          motivo: existente
+            ? 'Clique para remover esta peça e devolver as moedas.'
+            : 'Não há peça colocada nesta casa para remover.',
+          celula:
+            col >= 0 && row >= 0 && col < fase.mapa.largura && row < fase.mapa.altura
+              ? { col, row }
+              : null,
+        }
+      : validarCelula(fase, col, row, this.ferramentaAtual);
     const dentro = col >= 0 && row >= 0 && col < fase.mapa.largura && row < fase.mapa.altura;
 
     if (dentro) {
@@ -239,8 +264,38 @@ export class JogoScene extends Phaser.Scene {
         return;
       }
 
-      const resultado = this.destacarNoPonteiro(pointer, true);
-      this.callbacks.onCellConfirm?.(resultado);
+      const fase = this.getFaseAtual();
+      const acao = tentarAplicarAcao(
+        fase,
+        this.estadoRede,
+        celulaPonteiro.col,
+        celulaPonteiro.row,
+        this.ferramentaAtual,
+      );
+      this.estadoRede = acao.estado;
+      this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
+
+      const dentro =
+        celulaPonteiro.col >= 0 &&
+        celulaPonteiro.row >= 0 &&
+        celulaPonteiro.col < fase.mapa.largura &&
+        celulaPonteiro.row < fase.mapa.altura;
+      if (dentro) {
+        this.celulaDestacada = { col: celulaPonteiro.col, row: celulaPonteiro.row };
+        this.mapaVisual.destacarCelula(celulaPonteiro.col, celulaPonteiro.row, acao.ok, true);
+      }
+
+      this.callbacks.onCellConfirm?.({
+        col: celulaPonteiro.col,
+        row: celulaPonteiro.row,
+        ferramenta: this.ferramentaAtual,
+        valida: acao.ok,
+        acao: acao.acao,
+        motivo: acao.motivo,
+        moedasFaltando: acao.moedasFaltando,
+        celula: dentro ? { col: celulaPonteiro.col, row: celulaPonteiro.row } : null,
+      });
+      this.callbacks.onNetworkChange?.(this.estadoRede);
     });
 
     this.input.on('wheel', (_pointer, _gameObjects, _dx, dy) => {

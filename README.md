@@ -1,6 +1,13 @@
-# TODO(projeto): nome do projeto
+# Rede Viva
 
-TODO(projeto): descrição pública
+Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos iniciantes e professores a entenderem por que uma rede fica lenta ou cai, sem jargões técnicos nem diagramas parados. Monte a rede com calma, ligue e observe os pacotes circulando para aprender na prática sobre gargalo, prioridade, rota alternativa e cabo rompido.
+
+## Para quem é
+
+- **Curioso iniciante:** entende visualmente o que faz a internet ficar rápida, lenta ou cair, sem exigir conhecimento prévio.
+- **Jogador que busca as 3 estrelas:** encontra a rede mais econômica e resistente para cada desafio.
+- **Professor em aula:** demonstra gargalos, prioridade e rotas alternativas abrindo diretamente qualquer fase.
+- **Autor de fases novas:** cria e valida novos desafios dentro das regras do jogo.
 
 ## Este projeto foi criado com Urdume
 

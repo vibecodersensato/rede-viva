@@ -274,7 +274,6 @@ export class JogoScene extends Phaser.Scene {
       );
       this.estadoRede = acao.estado;
       this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
-      this.callbacks.onNetworkChange?.(this.estadoRede);
 
       const dentro =
         celulaPonteiro.col >= 0 &&
@@ -296,6 +295,7 @@ export class JogoScene extends Phaser.Scene {
         moedasFaltando: acao.moedasFaltando,
         celula: dentro ? { col: celulaPonteiro.col, row: celulaPonteiro.row } : null,
       });
+      this.callbacks.onNetworkChange?.(this.estadoRede);
     });
 
     this.input.on('wheel', (_pointer, _gameObjects, _dx, dy) => {

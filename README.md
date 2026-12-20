@@ -18,6 +18,8 @@ Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos in
 
 ## Estado atual
 
+- Base isométrica em Phaser 4 com visão de ângulo único (64×32), ordenação de profundidade, zoom inteiro (1×, 2×, 3×), arraste com limites, layout responsivo para celular em pé e destaque/validação de casa antes de confirmar.
+- Identidade visual local (logo, fontes e ícones sem dependência de internet) com suporte automático a tema claro e escuro.
 - Núcleo de simulação determinística de 30 batidas (capacidade, fila, perda, prioridade hospital > escola > casa e cabo rompido).
 - Grafo de rede com regra de roteador obrigatório para 3 ou mais conexões e alcance de antena.
 - Cálculo de custo, avaliação das 3 estrelas e verificador automático de fases com testes automatizados e publicação configurada para o GitHub Pages.

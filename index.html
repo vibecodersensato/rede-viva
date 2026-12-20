@@ -4,10 +4,87 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rede Viva</title>
+    <link rel="icon" type="image/png" href="assets/logo-icone.png" />
+    <link rel="stylesheet" href="assets/fonts/fontes.css" />
   </head>
   <body>
-    <main id="app">
-      <h1>Rede Viva</h1>
-    </main>
+    <div id="app-shell" class="app-shell">
+      <header class="topo">
+        <div class="marca">
+          <img src="assets/logo-icone.png" alt="Logo do Rede Viva" class="marca-logo" width="32" height="32" />
+          <div>
+            <h1 class="marca-titulo">Rede Viva</h1>
+            <p id="fase-subtitulo" class="marca-subtitulo">Primeira ligação</p>
+          </div>
+        </div>
+
+        <div class="topo-controles">
+          <label class="seletor-mapa" aria-label="Escolher mapa">
+            <select id="mapa-select">
+              <option value="fase-01">Fase 1 — 6×4</option>
+              <option value="fase-02">Fase 2 — 6×5</option>
+              <option value="fase-03">Fase 3 — 6×5</option>
+              <option value="cidade-livre-20">Cidade livre — 20×20</option>
+            </select>
+          </label>
+
+          <div class="zoom-grupo" role="group" aria-label="Controles de visão">
+            <button id="btn-zoom-out" class="btn-icone" type="button" title="Afastar" aria-label="Afastar visão">
+              <span class="material-symbols-outlined" aria-hidden="true">zoom_out</span>
+            </button>
+            <span id="zoom-valor" class="zoom-valor" aria-live="polite">1×</span>
+            <button id="btn-zoom-in" class="btn-icone" type="button" title="Aproximar" aria-label="Aproximar visão">
+              <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span>
+            </button>
+            <button id="btn-centralizar" class="btn-icone" type="button" title="Centralizar mapa" aria-label="Centralizar mapa">
+              <span class="material-symbols-outlined" aria-hidden="true">home</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="area-mapa">
+        <div id="game-root" class="game-root" aria-label="Mapa isométrico da cidade"></div>
+
+        <section id="celula-feedback" class="card-feedback" aria-live="polite">
+          <span class="material-symbols-outlined feedback-icone" id="feedback-icone" aria-hidden="true">info</span>
+          <div class="feedback-texto">
+            <strong id="feedback-titulo">Aponte ou toque em uma casa</strong>
+            <span id="feedback-detalhe">No celular, toque uma vez para destacar e toque de novo na mesma casa para confirmar.</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="barra-pecas" aria-label="Ferramentas disponíveis">
+        <div class="pecas-lista" role="radiogroup" aria-label="Selecionar peça">
+          <button class="peca-item ativa" type="button" data-peca="cabo-comum" role="radio" aria-checked="true">
+            <span class="material-symbols-outlined" aria-hidden="true">cable</span>
+            <span class="peca-nome">Cabo comum</span>
+            <span class="peca-custo">1 moeda</span>
+          </button>
+          <button class="peca-item" type="button" data-peca="fibra" role="radio" aria-checked="false">
+            <span class="material-symbols-outlined" aria-hidden="true">speed</span>
+            <span class="peca-nome">Fibra</span>
+            <span class="peca-custo">3 moedas</span>
+          </button>
+          <button class="peca-item" type="button" data-peca="roteador" role="radio" aria-checked="false">
+            <span class="material-symbols-outlined" aria-hidden="true">router</span>
+            <span class="peca-nome">Roteador</span>
+            <span class="peca-custo">5 moedas</span>
+          </button>
+          <button class="peca-item" type="button" data-peca="antena" role="radio" aria-checked="false">
+            <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+            <span class="peca-nome">Antena</span>
+            <span class="peca-custo">8 moedas</span>
+          </button>
+        </div>
+        <div class="saldo-indicador" aria-label="Saldo atual">
+          <span class="saldo-label">Saldo</span>
+          <strong id="saldo-valor" class="saldo-valor">5</strong>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

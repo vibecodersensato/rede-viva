@@ -1,0 +1,311 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-on-bg);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  width: 100%;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-low);
+  border-bottom: 1px solid var(--color-outline-variant);
+  z-index: 10;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.marca-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.marca-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.marca-subtitulo {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topo-controles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.seletor-mapa select {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-on-bg);
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.zoom-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  padding: 2px;
+}
+
+.btn-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-bg);
+  cursor: pointer;
+  transition: background var(--motion-state);
+}
+
+.btn-icone:hover,
+.btn-icone:focus-visible {
+  background: var(--color-surface-highest);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.zoom-valor {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 28px;
+  text-align: center;
+}
+
+.area-mapa {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.game-root {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.game-root canvas {
+  display: block;
+  touch-action: none;
+}
+
+.card-feedback {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  max-width: min(460px, calc(100% - 32px));
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-lowest);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+.card-feedback.estado-invalido {
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border-color: var(--color-error);
+}
+
+.card-feedback.estado-valido {
+  border-color: var(--color-network-cyan);
+}
+
+.feedback-icone {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.card-feedback.estado-invalido .feedback-icone {
+  color: var(--color-error);
+}
+
+.feedback-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.barra-pecas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-low);
+  border-top: 1px solid var(--color-outline-variant);
+  z-index: 10;
+}
+
+.pecas-lista {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.peca-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-lowest);
+  color: var(--color-on-bg);
+  font-family: var(--font-body);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--motion-state), border-color var(--motion-state);
+}
+
+.peca-item:hover,
+.peca-item:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.peca-item.ativa {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
+}
+
+.peca-nome {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.peca-custo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.saldo-indicador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  flex-shrink: 0;
+}
+
+.saldo-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+}
+
+.saldo-valor {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.erro-renderizacao {
+  margin: var(--space-lg);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border: 1px solid var(--color-error);
+}
+
+@media (max-width: 640px) {
+  .topo {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xs);
+  }
+
+  .topo-controles {
+    justify-content: space-between;
+  }
+
+  .card-feedback {
+    left: var(--space-sm);
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    max-width: none;
+    font-size: 12px;
+  }
+
+  .barra-pecas {
+    padding: var(--space-sm);
+    gap: var(--space-sm);
+  }
+
+  .peca-item {
+    min-width: 74px;
+    padding: 6px 8px;
+  }
+}

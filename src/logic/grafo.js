@@ -124,13 +124,15 @@ export function montarGrafo(fase, rede, opcoes = {}) {
         const validoA = Boolean(no.predio || no.peca);
         const validoB = Boolean(viz.predio || viz.peca);
         if (!validoA || !validoB) continue;
-        if (!eCabo(tipoA) && !eCabo(tipoB)) continue;
+        const temRoteador = tipoA === TIPOS_PECA.ROTEADOR || tipoB === TIPOS_PECA.ROTEADOR;
+        if (!eCabo(tipoA) && !eCabo(tipoB) && !temRoteador) continue;
 
         const id = idArestaCanonico(no, viz);
         if (mapaCabos.has(id)) continue;
         mapaCabos.add(id);
 
         // Capacidade do trecho e limitada pelo tipo de cabo mais fraco entre as duas pontas
+        // Roteador ligado diretamente a predio/peca adjacente nao impoe limite proprio
         let tipo;
         let capacidade;
         if (eCabo(tipoA) && eCabo(tipoB)) {
@@ -146,9 +148,12 @@ export function montarGrafo(fase, rede, opcoes = {}) {
         } else if (eCabo(tipoA)) {
           tipo = tipoA;
           capacidade = CAPACIDADE_PECA[tipoA];
-        } else {
+        } else if (eCabo(tipoB)) {
           tipo = tipoB;
           capacidade = CAPACIDADE_PECA[tipoB];
+        } else {
+          tipo = TIPOS_PECA.ROTEADOR;
+          capacidade = CAPACIDADE_PECA[TIPOS_PECA.ROTEADOR];
         }
 
         const rompido = Boolean(rede.rompidos?.includes?.(id));

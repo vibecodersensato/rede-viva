@@ -179,6 +179,8 @@ export class JogoScene extends Phaser.Scene {
   }
 
   configurarEntrada() {
+    const ehToque = (pointer) => pointer.pointerType === 'touch' || Boolean(pointer.wasTouch);
+
     this.input.on('pointerdown', (pointer) => {
       this.arrastando = true;
       this.moveuArraste = false;
@@ -206,17 +208,23 @@ export class JogoScene extends Phaser.Scene {
         }
       }
 
-      if (pointer.pointerType !== 'touch') {
+      if (!ehToque(pointer)) {
         this.destacarNoPonteiro(pointer, false);
       }
     });
 
-    this.input.on('pointerup', (pointer) => {
-      const foiArraste = this.moveuArraste;
+    const finalizarArraste = () => {
       this.arrastando = false;
       this.inicioPonteiro = null;
       this.inicioScroll = null;
       this.moveuArraste = false;
+    };
+
+    this.input.on('pointerupoutside', finalizarArraste);
+
+    this.input.on('pointerup', (pointer) => {
+      const foiArraste = this.moveuArraste;
+      finalizarArraste();
 
       if (foiArraste) return;
 
@@ -226,7 +234,7 @@ export class JogoScene extends Phaser.Scene {
         this.celulaDestacada.col === celulaPonteiro.col &&
         this.celulaDestacada.row === celulaPonteiro.row;
 
-      if (pointer.pointerType === 'touch' && !mesmaCelula) {
+      if (ehToque(pointer) && !mesmaCelula) {
         this.destacarNoPonteiro(pointer, false);
         return;
       }

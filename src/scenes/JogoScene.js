@@ -1,7 +1,5 @@
 import Phaser from 'phaser';
-import fase01 from '../data/fase-01.json';
-import fase02 from '../data/fase-02.json';
-import fase03 from '../data/fase-03.json';
+import { FASES } from '../logic/fases.js';
 import {
   FERRAMENTA_REMOVER,
   obterPeca,
@@ -65,19 +63,19 @@ function criarMapaCidadeLivre20() {
   };
 }
 
-export const MAPAS_DISPONIVEIS = {
-  'fase-01': fase01,
-  'fase-02': fase02,
-  'fase-03': fase03,
-  'cidade-livre-20': criarMapaCidadeLivre20(),
-};
+export const MAPAS_DISPONIVEIS = Object.fromEntries([
+  ...FASES.map((fase) => [fase.id, fase]),
+  ['cidade-livre-20', criarMapaCidadeLivre20()],
+]);
+
+const FASE_INICIAL = FASES[0];
 
 export class JogoScene extends Phaser.Scene {
   constructor() {
     super('JogoScene');
-    this.mapaAtualId = 'fase-01';
+    this.mapaAtualId = FASE_INICIAL.id;
     this.ferramentaAtual = 'cabo-comum';
-    this.historico = criarHistorico(fase01);
+    this.historico = criarHistorico(FASE_INICIAL);
     this.estadoRede = this.historico.presente;
     this.playback = encerrarPlayback();
     this.velocidadePreferida = 1;
@@ -95,7 +93,7 @@ export class JogoScene extends Phaser.Scene {
   }
 
   getFaseAtual() {
-    return MAPAS_DISPONIVEIS[this.mapaAtualId] ?? fase01;
+    return MAPAS_DISPONIVEIS[this.mapaAtualId] ?? FASE_INICIAL;
   }
 
   create() {
@@ -154,12 +152,20 @@ export class JogoScene extends Phaser.Scene {
   }
 
   emitirEstadoPlayback() {
-    this.callbacks.onPlaybackChange?.(this.playback);
+    this.callbacks.onPlaybackChange?.(this.playback, this.getFaseAtual(), {
+      pecas: this.estadoRede.pecas,
+    });
   }
 
   iniciarSimulacao() {
     const fase = this.getFaseAtual();
-    const resultado = simularRede(fase, { pecas: this.estadoRede.pecas });
+    const rede = { pecas: this.estadoRede.pecas };
+    let resultado = simularRede(fase, rede);
+    if (fase.caboRompidoAutomatico && resultado.trechoMaisUsado) {
+      resultado = simularRede(fase, rede, {
+        trechosRompidos: [resultado.trechoMaisUsado],
+      });
+    }
     this.playback = criarEstadoPlayback(resultado, this.velocidadePreferida);
     this.mapaVisual.destacarCelula(null, null, false, false);
     this.mapaVisual.renderizarSimulacao(obterSnapshotVisual(this.playback));

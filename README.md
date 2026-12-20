@@ -18,6 +18,7 @@ Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos in
 
 ## Estado atual
 
+- Campanha jogável de 12 fases progressivas com até 3 estrelas por fase (máximo de 36), **Mapa de fases** com desbloqueio sequencial, critérios visíveis antes de ligar, preservação do maior recorde e **Modo professor** discreto para liberar qualquer fase em aula sem alterar o progresso real.
 - Execução animada da simulação em 30 batidas com pacotes circulando da central aos prédios, controles de pausa/retomada e duas velocidades (1× e 2×), bloqueio de edição com aviso durante o teste, destaque visual de gargalos (cor, triângulo de alerta e contagem passando/esperando) mantido ao final e painel de resumo total e por prédio.
 - Controles de edição com desfazer, refazer e limpar tudo (com confirmação), painel em tempo real de saldo, gasto e prédios pendentes e aviso de prédios desconectados antes de ligar.
 - Construção e remoção de cabo comum (1 moeda), fibra (3 moedas), roteador (5 moedas) e antena (8 moedas) com débito/devolução de moedas, toggle ao clicar na mesma peça, botão dedicado **Remover** e avisos visuais para antena sem cabo e encontro de 3 ou mais caminhos sem roteador.

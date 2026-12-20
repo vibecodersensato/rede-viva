@@ -1,0 +1,29 @@
+{
+  "id": "fase-06",
+  "nome": "Orcamento apertado",
+  "conceito": "Economizar combinando fibra e cabo comum",
+  "mapa": { "largura": 7, "altura": 5, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "escola-1", "tipo": "escola", "x": 3, "y": 1 },
+    { "id": "casa-1", "tipo": "casa", "x": 5, "y": 2 },
+    { "id": "casa-2", "tipo": "casa", "x": 3, "y": 3 }
+  ],
+  "orcamento": 14,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 12,
+    "especial": { "tipo": "max-pecas", "valor": 4 }
+  },
+  "dica": "Use fibra apenas no trecho principal e cabo comum no ramal da casa mais distante.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 2 },
+      { "tipo": "fibra", "x": 2, "y": 2 },
+      { "tipo": "roteador", "x": 3, "y": 2 },
+      { "tipo": "cabo-comum", "x": 4, "y": 2 }
+    ]
+  }
+}

@@ -19,14 +19,11 @@
         </div>
 
         <div class="topo-controles">
-          <label class="seletor-mapa" aria-label="Escolher mapa">
-            <select id="mapa-select">
-              <option value="fase-01">Fase 1 — 6×4</option>
-              <option value="fase-02">Fase 2 — 6×5</option>
-              <option value="fase-03">Fase 3 — 6×5</option>
-              <option value="cidade-livre-20">Cidade livre — 20×20</option>
-            </select>
-          </label>
+          <button id="btn-abrir-mapa" class="btn-secundario btn-mapa-fases" type="button" aria-label="Abrir mapa de fases">
+            <span class="material-symbols-outlined" aria-hidden="true">star</span>
+            <span>Fases</span>
+            <span id="topo-estrelas-badge" class="objetivo-tag">0/36</span>
+          </button>
 
           <div class="acoes-edicao" role="group" aria-label="Ações da rede">
             <button id="btn-desfazer" class="btn-icone" type="button" title="Desfazer" aria-label="Desfazer última ação" disabled>
@@ -87,6 +84,15 @@
           </div>
         </section>
 
+        <aside id="card-objetivo" class="card-objetivo" aria-label="Objetivos e estrelas da fase">
+          <div class="objetivo-cabecalho">
+            <span id="objetivo-fase-num" class="objetivo-tag">Fase 1 de 12</span>
+            <span id="objetivo-estrelas-atuais" class="objetivo-estrelas-badge" aria-label="Estrelas conquistadas nesta fase">☆☆☆</span>
+          </div>
+          <ul id="objetivo-lista" class="objetivo-lista"></ul>
+          <p id="objetivo-nota" class="objetivo-nota" hidden></p>
+        </aside>
+
         <section id="celula-feedback" class="card-feedback" aria-live="polite">
           <span class="material-symbols-outlined feedback-icone" id="feedback-icone" aria-hidden="true">info</span>
           <div class="feedback-texto">
@@ -104,6 +110,7 @@
             <strong id="resumo-percentual" class="resumo-percentual">0%</strong>
           </div>
 
+          <div id="resumo-estrelas" class="resumo-estrelas"></div>
           <div id="resumo-totais" class="resumo-totais"></div>
           <div id="resumo-gargalos" class="resumo-gargalos"></div>
 
@@ -126,9 +133,13 @@
 
           <div class="modal-acoes">
             <button id="btn-resumo-editar" class="btn-secundario" type="button">Voltar a editar</button>
-            <button id="btn-resumo-repetir" class="btn-primario" type="button">
+            <button id="btn-resumo-repetir" class="btn-secundario" type="button">
               <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
               <span>Repetir teste</span>
+            </button>
+            <button id="btn-resumo-proxima" class="btn-primario" type="button" hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              <span>Próxima fase</span>
             </button>
           </div>
         </aside>
@@ -177,6 +188,32 @@
           </div>
         </div>
       </footer>
+    </div>
+
+    <div id="modal-mapa-fases" class="modal-backdrop" hidden>
+      <div class="modal-card mapa-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-mapa-titulo">
+        <div class="mapa-modal-cabecalho">
+          <div>
+            <h2 id="modal-mapa-titulo" class="modal-titulo">Mapa de fases</h2>
+            <p class="resumo-subtitulo">Vença cada fase para liberar a próxima e conquiste até 3 estrelas em cada uma.</p>
+          </div>
+          <div class="mapa-estrelas-resumo" aria-label="Total de estrelas conquistadas">
+            <span class="mapa-estrela cheia" aria-hidden="true">★</span>
+            <span id="mapa-estrelas-total">0 / 36</span>
+          </div>
+        </div>
+
+        <div id="mapa-fases-grade" class="mapa-fases-grade"></div>
+
+        <div class="mapa-rodape">
+          <label class="professor-toggle" for="toggle-modo-professor">
+            <input id="toggle-modo-professor" type="checkbox" />
+            <span>Modo professor (liberar todas as fases nesta sessão)</span>
+          </label>
+          <span id="mapa-professor-aviso" class="professor-aviso" hidden>Acesso livre ativo — progresso real preservado</span>
+          <button id="btn-mapa-fechar" class="btn-secundario" type="button">Fechar</button>
+        </div>
+      </div>
     </div>
 
     <div id="modal-limpar" class="modal-backdrop" hidden>

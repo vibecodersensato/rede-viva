@@ -1,0 +1,39 @@
+{
+  "id": "fase-10",
+  "nome": "Cabo rompido",
+  "conceito": "Redundancia quando um trecho se rompe",
+  "mapa": {
+    "largura": 6,
+    "altura": 5,
+    "celulasBloqueadas": [
+      { "x": 2, "y": 2, "tipo": "pedra" }
+    ]
+  },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "escola-1", "tipo": "escola", "x": 4, "y": 2 }
+  ],
+  "orcamento": 14,
+  "pecasLiberadas": ["cabo-comum", "roteador"],
+  "objetivo": { "percentualMinimo": 60 },
+  "estrelas": {
+    "economiaMax": 10,
+    "especial": { "tipo": "percentual-minimo", "valor": 67 }
+  },
+  "dica": "Monte duas rotas de cabo comum: quando a mais usada romper, a outra mantem a escola conectada.",
+  "caboRompidoAutomatico": true,
+  "solucao": {
+    "pecas": [
+      { "tipo": "cabo-comum", "x": 0, "y": 1 },
+      { "tipo": "cabo-comum", "x": 1, "y": 1 },
+      { "tipo": "cabo-comum", "x": 2, "y": 1 },
+      { "tipo": "cabo-comum", "x": 3, "y": 1 },
+      { "tipo": "cabo-comum", "x": 4, "y": 1 },
+      { "tipo": "cabo-comum", "x": 0, "y": 3 },
+      { "tipo": "cabo-comum", "x": 1, "y": 3 },
+      { "tipo": "cabo-comum", "x": 2, "y": 3 },
+      { "tipo": "cabo-comum", "x": 3, "y": 3 },
+      { "tipo": "cabo-comum", "x": 4, "y": 3 }
+    ]
+  }
+}

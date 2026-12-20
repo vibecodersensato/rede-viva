@@ -1,7 +1,26 @@
+import { avaliarEstrelas } from '../logic/avaliacao.js';
+import {
+  FASES,
+  TOTAL_ESTRELAS_CAMPANHA,
+  listarCriteriosEstrelas,
+  obterIndiceFase,
+  obterNumeroFase,
+  obterProximaFaseId,
+} from '../logic/fases.js';
 import {
   formatarResumoPorPredio,
   resumirGargalos,
 } from '../logic/playback.js';
+import {
+  alternarModoProfessor,
+  criarProgressoInicial,
+  faseLiberada,
+  obterRegistroFase,
+  obterUltimaFaseLiberadaId,
+  registrarResultadoFase,
+  totalEstrelas,
+} from '../logic/progresso.js';
+import { criarPainelMapaFases } from './mapa-fases.js';
 
 const ICONE_PAUSAR_SVG =
   '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="2" y="2" width="3.5" height="10" rx="1"/><rect x="8.5" y="2" width="3.5" height="10" rx="1"/></svg>';
@@ -9,7 +28,13 @@ const ICONE_RETOMAR_HTML = '<span class="material-symbols-outlined" aria-hidden=
 
 export function iniciarHud() {
   const faseSubtitulo = document.getElementById('fase-subtitulo');
-  const mapaSelect = document.getElementById('mapa-select');
+  const btnAbrirMapa = document.getElementById('btn-abrir-mapa');
+  const topoEstrelasBadge = document.getElementById('topo-estrelas-badge');
+  const cardObjetivo = document.getElementById('card-objetivo');
+  const objetivoFaseNum = document.getElementById('objetivo-fase-num');
+  const objetivoEstrelasAtuais = document.getElementById('objetivo-estrelas-atuais');
+  const objetivoLista = document.getElementById('objetivo-lista');
+  const objetivoNota = document.getElementById('objetivo-nota');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnCentralizar = document.getElementById('btn-centralizar');
@@ -33,11 +58,13 @@ export function iniciarHud() {
   const modalResumo = document.getElementById('modal-resumo');
   const resumoSubtitulo = document.getElementById('resumo-subtitulo');
   const resumoPercentual = document.getElementById('resumo-percentual');
+  const resumoEstrelas = document.getElementById('resumo-estrelas');
   const resumoTotais = document.getElementById('resumo-totais');
   const resumoGargalos = document.getElementById('resumo-gargalos');
   const resumoTabelaCorpo = document.getElementById('resumo-tabela-corpo');
   const btnResumoEditar = document.getElementById('btn-resumo-editar');
   const btnResumoRepetir = document.getElementById('btn-resumo-repetir');
+  const btnResumoProxima = document.getElementById('btn-resumo-proxima');
   const modalLimpar = document.getElementById('modal-limpar');
   const btnLimparCancelar = document.getElementById('btn-limpar-cancelar');
   const btnLimparConfirmar = document.getElementById('btn-limpar-confirmar');
@@ -55,8 +82,75 @@ export function iniciarHud() {
   let cenaAtual = null;
   let resultadoFixado = false;
   let modoPlaybackAtual = 'inativo';
+  let progresso = criarProgressoInicial();
+  let faseAtualId = FASES[0].id;
+  let resultadoRegistradoChave = null;
 
-  function atualizarPainelResumo(resultado) {
+  function textoEstrelas(qtd) {
+    return `${'★'.repeat(qtd)}${'☆'.repeat(Math.max(0, 3 - qtd))}`;
+  }
+
+  function atualizarBadgeTopo() {
+    if (topoEstrelasBadge) {
+      topoEstrelasBadge.textContent = `${totalEstrelas(progresso)}/${TOTAL_ESTRELAS_CAMPANHA}`;
+    }
+  }
+
+  function atualizarCardObjetivo(fase) {
+    if (!cardObjetivo || !fase) return;
+    const numero = obterNumeroFase(fase.id);
+    if (!numero) {
+      cardObjetivo.hidden = true;
+      return;
+    }
+
+    cardObjetivo.hidden = false;
+    const registro = obterRegistroFase(progresso, fase.id);
+    objetivoFaseNum.textContent = `Fase ${numero} de ${FASES.length}`;
+    objetivoEstrelasAtuais.textContent = textoEstrelas(registro.estrelas);
+    objetivoEstrelasAtuais.setAttribute('aria-label', `${registro.estrelas} de 3 estrelas conquistadas nesta fase`);
+
+    objetivoLista.innerHTML = '';
+    for (const criterio of listarCriteriosEstrelas(fase)) {
+      const li = document.createElement('li');
+      const star = document.createElement('span');
+      star.className = 'objetivo-estrela-num';
+      star.setAttribute('aria-hidden', 'true');
+      star.textContent = '★';
+      const txt = document.createElement('span');
+      txt.textContent = criterio.titulo;
+      li.appendChild(star);
+      li.appendChild(txt);
+      objetivoLista.appendChild(li);
+    }
+
+    if (fase.caboRompidoAutomatico) {
+      objetivoNota.hidden = false;
+      objetivoNota.textContent = 'Teste especial: o trecho mais usado será rompido automaticamente.';
+    } else {
+      objetivoNota.hidden = true;
+    }
+  }
+
+  const painelMapa = criarPainelMapaFases({
+    onSelecionarFase(idFase) {
+      painelMapa.fechar();
+      cenaAtual?.carregarMapa(idFase);
+    },
+    onAlternarModoProfessor(ativo) {
+      progresso = alternarModoProfessor(progresso, ativo);
+      if (!ativo) {
+        const idxAtual = obterIndiceFase(faseAtualId);
+        if (idxAtual >= 0 && !faseLiberada(progresso, idxAtual)) {
+          const destino = obterUltimaFaseLiberadaId(progresso);
+          cenaAtual?.carregarMapa(destino);
+        }
+      }
+      painelMapa.atualizar(progresso, faseAtualId);
+    },
+  });
+
+  function atualizarPainelResumo(resultado, fase, rede) {
     if (!resultado) {
       modalResumo.hidden = true;
       return;
@@ -71,6 +165,62 @@ export function iniciarHud() {
     resumoPercentual.textContent = `${pct}%`;
     resumoPercentual.classList.toggle('bom', pct >= 100);
     resumoSubtitulo.textContent = `${totalEntregues} de ${totalPedidos} pacotes entregues`;
+
+    if (resumoEstrelas && fase && obterNumeroFase(fase.id)) {
+      const avaliacao = avaliarEstrelas(fase, resultado, rede);
+      const registroAntes = obterRegistroFase(progresso, fase.id);
+      const chave = `${fase.id}:${avaliacao.estrelas}:${avaliacao.custoTotal}:${pct}`;
+      if (resultadoRegistradoChave !== chave) {
+        resultadoRegistradoChave = chave;
+        progresso = registrarResultadoFase(progresso, fase.id, avaliacao, rede);
+        atualizarBadgeTopo();
+        atualizarCardObjetivo(fase);
+      }
+      const registroDepois = obterRegistroFase(progresso, fase.id);
+
+      resumoEstrelas.hidden = false;
+      resumoEstrelas.innerHTML = '';
+
+      const linha = document.createElement('div');
+      linha.className = 'resumo-estrelas-linha';
+
+      const icones = document.createElement('span');
+      icones.className = 'resumo-estrelas-icones';
+      for (let i = 1; i <= 3; i += 1) {
+        const s = document.createElement('span');
+        s.className = `resumo-estrela ${i <= avaliacao.estrelas ? 'cheia' : 'vazia'}`;
+        s.setAttribute('aria-hidden', 'true');
+        s.textContent = i <= avaliacao.estrelas ? '★' : '☆';
+        icones.appendChild(s);
+      }
+
+      const rotulo = document.createElement('strong');
+      rotulo.textContent = avaliacao.objetivoCumprido
+        ? `${avaliacao.estrelas} de 3 estrelas`
+        : 'Objetivo ainda não atingido';
+
+      linha.appendChild(icones);
+      linha.appendChild(rotulo);
+      resumoEstrelas.appendChild(linha);
+
+      const nota = document.createElement('span');
+      nota.className = 'resumo-recorde-nota';
+      if (registroAntes.estrelas > avaliacao.estrelas) {
+        nota.textContent = `Seu recorde de ${registroDepois.estrelas} estrela(s) foi preservado.`;
+      } else {
+        nota.textContent = `Custo: ${avaliacao.custoTotal} moeda(s) · Recorde: ${registroDepois.estrelas}/3`;
+      }
+      resumoEstrelas.appendChild(nota);
+
+      const proximaId = obterProximaFaseId(fase.id);
+      if (btnResumoProxima) {
+        btnResumoProxima.hidden = !(avaliacao.objetivoCumprido && proximaId);
+        btnResumoProxima.dataset.proximaFaseId = proximaId ?? '';
+      }
+    } else if (resumoEstrelas) {
+      resumoEstrelas.hidden = true;
+      if (btnResumoProxima) btnResumoProxima.hidden = true;
+    }
 
     resumoTotais.innerHTML = '';
     for (const [label, valor] of [
@@ -138,9 +288,10 @@ export function iniciarHud() {
     modalResumo.hidden = false;
   }
 
-  function atualizarControlesPlayback(playback) {
+  function atualizarControlesPlayback(playback, fase, rede) {
     if (!playback || playback.modo === 'inativo') {
       modoPlaybackAtual = 'inativo';
+      resultadoRegistradoChave = null;
       barraSimulacao.hidden = true;
       modalResumo.hidden = true;
       cardFeedback.hidden = false;
@@ -171,7 +322,7 @@ export function iniciarHud() {
 
     if (playback.modo === 'concluido' && playback.resumoAberto) {
       cardFeedback.hidden = true;
-      atualizarPainelResumo(playback.resultado);
+      atualizarPainelResumo(playback.resultado, fase, rede);
     } else {
       cardFeedback.hidden = false;
       modalResumo.hidden = true;
@@ -234,8 +385,12 @@ export function iniciarHud() {
     scene.setCallbacks({
       onMapChange(fase) {
         resultadoFixado = false;
+        resultadoRegistradoChave = null;
+        faseAtualId = fase.id;
         faseSubtitulo.textContent = fase.nome;
         saldoValor.textContent = fase.orcamento > 0 ? String(fase.orcamento) : 'Livre';
+        atualizarBadgeTopo();
+        atualizarCardObjetivo(fase);
       },
       onNetworkChange(estadoRede) {
         saldoValor.textContent = estadoRede.orcamentoIlimitado ? 'Livre' : String(estadoRede.saldo);
@@ -265,8 +420,8 @@ export function iniciarHud() {
       onCellConfirm(info) {
         atualizarFeedback(info, true);
       },
-      onPlaybackChange(playback) {
-        atualizarControlesPlayback(playback);
+      onPlaybackChange(playback, fase, rede) {
+        atualizarControlesPlayback(playback, fase, rede);
       },
       onEditBlockedDuringPlayback() {
         resultadoFixado = true;
@@ -280,12 +435,22 @@ export function iniciarHud() {
     });
 
     const faseInicial = scene.getFaseAtual();
+    faseAtualId = faseInicial.id;
     faseSubtitulo.textContent = faseInicial.nome;
     saldoValor.textContent = faseInicial.orcamento > 0 ? String(faseInicial.orcamento) : 'Livre';
+    atualizarBadgeTopo();
+    atualizarCardObjetivo(faseInicial);
   }
 
-  mapaSelect.addEventListener('change', (event) => {
-    cenaAtual?.carregarMapa(event.target.value);
+  btnAbrirMapa?.addEventListener('click', () => {
+    painelMapa.abrir(progresso, faseAtualId);
+  });
+
+  btnResumoProxima?.addEventListener('click', () => {
+    const proximaId = btnResumoProxima.dataset.proximaFaseId;
+    if (!proximaId) return;
+    resultadoFixado = false;
+    cenaAtual?.carregarMapa(proximaId);
   });
 
   btnZoomIn.addEventListener('click', () => {

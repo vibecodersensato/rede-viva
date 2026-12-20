@@ -1,0 +1,27 @@
+{
+  "id": "fase-11",
+  "nome": "Prioridade do hospital",
+  "conceito": "Hospital tem prioridade em trecho disputado",
+  "mapa": { "largura": 6, "altura": 5, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "hospital-1", "tipo": "hospital", "x": 2, "y": 1 },
+    { "id": "escola-1", "tipo": "escola", "x": 2, "y": 3 },
+    { "id": "casa-1", "tipo": "casa", "x": 3, "y": 2 }
+  ],
+  "orcamento": 12,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador"],
+  "objetivo": { "percentualMinimo": 80 },
+  "estrelas": {
+    "economiaMax": 8,
+    "especial": { "tipo": "hospital-100" }
+  },
+  "dica": "Ligue os tres predios por fibra e roteador: mesmo disputando a fibra, o hospital e atendido primeiro.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 2 },
+      { "tipo": "roteador", "x": 2, "y": 2 }
+    ]
+  }
+}

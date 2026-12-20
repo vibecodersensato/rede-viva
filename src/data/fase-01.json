@@ -1,0 +1,25 @@
+{
+  "id": "fase-01",
+  "nome": "Primeira ligacao",
+  "conceito": "Cabo comum e entrega de pacotes",
+  "mapa": { "largura": 6, "altura": 4, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 1 },
+    { "id": "casa-1", "tipo": "casa", "x": 3, "y": 1 }
+  ],
+  "orcamento": 5,
+  "pecasLiberadas": ["cabo-comum"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 2,
+    "especial": { "tipo": "sem-perdas" }
+  },
+  "dica": "Ligue a central diretamente a casa com cabo comum.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "cabo-comum", "x": 1, "y": 1 },
+      { "tipo": "cabo-comum", "x": 2, "y": 1 }
+    ]
+  }
+}

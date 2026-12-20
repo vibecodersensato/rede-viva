@@ -16,6 +16,12 @@ Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos in
 - **Vite** (desenvolvimento e build) e **Vitest** (testes automatizados)
 - **GitHub Pages** com **GitHub Actions** (hospedagem e publicação estática gratuita)
 
+## Estado atual
+
+- Núcleo de simulação determinística de 30 batidas (capacidade, fila, perda, prioridade hospital > escola > casa e cabo rompido).
+- Grafo de rede com regra de roteador obrigatório para 3 ou mais conexões e alcance de antena.
+- Cálculo de custo, avaliação das 3 estrelas e verificador automático de fases com testes automatizados e publicação configurada para o GitHub Pages.
+
 ## Comandos
 
 Execute dentro da pasta do código:

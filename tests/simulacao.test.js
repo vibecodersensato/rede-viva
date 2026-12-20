@@ -228,4 +228,55 @@ describe('simulacao deterministica', () => {
     expect(res.totalEntregues).toBe(60);
     expect(res.percentual).toBe(67);
   });
+
+  it('registra detalhes por batida com fluxos agrupados e gargalos coerentes', () => {
+    const fase = {
+      id: 'exemplo-detalhes-batidas',
+      predios: [
+        { id: 'central', tipo: 'central', x: 0, y: 1 },
+        { id: 'casa-1', tipo: 'casa', x: 2, y: 0 },
+        { id: 'casa-2', tipo: 'casa', x: 2, y: 1 },
+        { id: 'casa-3', tipo: 'casa', x: 2, y: 2 }
+      ]
+    };
+
+    const redeCongestionada = {
+      pecas: [{ tipo: 'roteador', x: 1, y: 1 }],
+      conexoes: [
+        { id: 'tronco', de: { x: 0, y: 1 }, para: { x: 1, y: 1 }, tipo: 'cabo-comum', capacidade: 2 },
+        { id: 'r1', de: { x: 1, y: 1 }, para: { x: 2, y: 0 }, tipo: 'cabo-comum', capacidade: 2 },
+        { id: 'r2', de: { x: 1, y: 1 }, para: { x: 2, y: 1 }, tipo: 'cabo-comum', capacidade: 2 },
+        { id: 'r3', de: { x: 1, y: 1 }, para: { x: 2, y: 2 }, tipo: 'cabo-comum', capacidade: 2 }
+      ]
+    };
+
+    const res = simularRede(fase, redeCongestionada);
+    expect(res.detalhesBatidas).toHaveLength(30);
+    const somaEntregues = res.detalhesBatidas.reduce((acc, d) => acc + d.entregues, 0);
+    expect(somaEntregues).toBe(res.totalEntregues);
+
+    const b1 = res.detalhesBatidas[0];
+    expect(b1.batida).toBe(1);
+    expect(b1.fluxos.reduce((acc, f) => acc + f.quantidade, 0)).toBe(b1.entregues);
+    expect(b1.fluxos[0].rotaCoords.length).toBeGreaterThanOrEqual(2);
+    const troncoB1 = b1.trechos.find((t) => t.id === 'tronco');
+    expect(troncoB1).toBeTruthy();
+    expect(troncoB1.uso).toBe(2);
+    expect(troncoB1.esperando).toBe(1);
+    expect(troncoB1.gargalo).toBe(true);
+    expect(troncoB1.dePos).toEqual({ x: 0, y: 1 });
+    expect(troncoB1.paraPos).toEqual({ x: 1, y: 1 });
+
+    // Trocando o tronco para fibra, nenhuma batida marca gargalo
+    const redeLivre = {
+      pecas: redeCongestionada.pecas,
+      conexoes: [
+        { id: 'tronco', de: { x: 0, y: 1 }, para: { x: 1, y: 1 }, tipo: 'fibra', capacidade: 6 },
+        ...redeCongestionada.conexoes.slice(1)
+      ]
+    };
+    const resLivre = simularRede(fase, redeLivre);
+    const algumGargalo = resLivre.detalhesBatidas.some((d) => d.trechos.some((t) => t.gargalo));
+    expect(algumGargalo).toBe(false);
+  });
 });

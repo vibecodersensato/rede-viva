@@ -62,6 +62,31 @@
       <main class="area-mapa">
         <div id="game-root" class="game-root" aria-label="Mapa isométrico da cidade"></div>
 
+        <section id="barra-simulacao" class="barra-simulacao" aria-label="Controles da simulação" hidden>
+          <span class="sim-contador" aria-live="polite">
+            Batida <strong id="batida-atual">1</strong> de <span id="batida-total">30</span>
+          </span>
+          <div class="sim-botoes">
+            <button id="btn-sim-pausar" class="btn-secundario btn-sim" type="button">
+              <span id="sim-pausar-icone" class="sim-icone-wrap" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                  <rect x="2" y="2" width="3.5" height="10" rx="1" />
+                  <rect x="8.5" y="2" width="3.5" height="10" rx="1" />
+                </svg>
+              </span>
+              <span id="sim-pausar-texto">Pausar</span>
+            </button>
+            <button id="btn-sim-velocidade" class="btn-secundario btn-sim" type="button" aria-label="Alternar velocidade da simulação">
+              <span class="material-symbols-outlined" aria-hidden="true">speed</span>
+              <span id="sim-velocidade-texto">1×</span>
+            </button>
+            <button id="btn-sim-editar" class="btn-secundario btn-sim" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span>Editar rede</span>
+            </button>
+          </div>
+        </section>
+
         <section id="celula-feedback" class="card-feedback" aria-live="polite">
           <span class="material-symbols-outlined feedback-icone" id="feedback-icone" aria-hidden="true">info</span>
           <div class="feedback-texto">
@@ -69,6 +94,44 @@
             <span id="feedback-detalhe">No celular, toque uma vez para destacar e toque de novo na mesma casa para confirmar.</span>
           </div>
         </section>
+
+        <aside id="modal-resumo" class="resumo-painel" role="region" aria-labelledby="resumo-titulo" hidden>
+          <div class="resumo-cabecalho">
+            <div>
+              <h2 id="resumo-titulo" class="resumo-titulo">Resultado em 30 batidas</h2>
+              <p id="resumo-subtitulo" class="resumo-subtitulo"></p>
+            </div>
+            <strong id="resumo-percentual" class="resumo-percentual">0%</strong>
+          </div>
+
+          <div id="resumo-totais" class="resumo-totais"></div>
+          <div id="resumo-gargalos" class="resumo-gargalos"></div>
+
+          <div class="resumo-tabela-wrap">
+            <table class="resumo-tabela">
+              <caption class="sr-only">Resultado detalhado por prédio</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Prédio</th>
+                  <th scope="col">Pos.</th>
+                  <th scope="col">Ped.</th>
+                  <th scope="col">Ent.</th>
+                  <th scope="col">Perd.</th>
+                  <th scope="col">%</th>
+                </tr>
+              </thead>
+              <tbody id="resumo-tabela-corpo"></tbody>
+            </table>
+          </div>
+
+          <div class="modal-acoes">
+            <button id="btn-resumo-editar" class="btn-secundario" type="button">Voltar a editar</button>
+            <button id="btn-resumo-repetir" class="btn-primario" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+              <span>Repetir teste</span>
+            </button>
+          </div>
+        </aside>
       </main>
 
       <footer class="barra-pecas" aria-label="Ferramentas disponíveis">

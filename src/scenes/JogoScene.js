@@ -213,6 +213,9 @@ export class JogoScene extends Phaser.Scene {
 
   desfazerAcao() {
     if (!podeDesfazer(this.historico)) return;
+    if (this.playback && this.playback.modo !== 'inativo') {
+      this.encerrarSimulacao();
+    }
     this.historico = desfazer(this.historico);
     this.estadoRede = this.historico.presente;
     this.mapaVisual.renderizarPecas(this.getFaseAtual(), this.estadoRede.pecas, this.estadoRede.avisos);
@@ -221,6 +224,9 @@ export class JogoScene extends Phaser.Scene {
 
   refazerAcao() {
     if (!podeRefazer(this.historico)) return;
+    if (this.playback && this.playback.modo !== 'inativo') {
+      this.encerrarSimulacao();
+    }
     this.historico = refazer(this.historico);
     this.estadoRede = this.historico.presente;
     this.mapaVisual.renderizarPecas(this.getFaseAtual(), this.estadoRede.pecas, this.estadoRede.avisos);

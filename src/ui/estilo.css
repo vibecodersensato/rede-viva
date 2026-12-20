@@ -116,6 +116,110 @@ body {
   outline-offset: 1px;
 }
 
+.btn-icone:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.acoes-edicao {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.btn-primario {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primario:hover,
+.btn-primario:focus-visible {
+  background: var(--color-primary-container);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-lowest);
+  color: var(--color-on-bg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resumo-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 100;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(420px, 100%);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-lowest);
+  color: var(--color-on-bg);
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.modal-titulo {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.modal-texto {
+  margin: 0 0 var(--space-sm);
+  font-size: 14px;
+  color: var(--color-on-surface-variant);
+}
+
+.modal-lista {
+  margin: 0 0 var(--space-md);
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.modal-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
 .zoom-valor {
   font-family: var(--font-mono);
   font-size: 13px;

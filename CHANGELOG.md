@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 
 ### Adicionado
 
+- Controles de desfazer, refazer e limpar toda a montagem (com confirmação acessível), indicadores em tempo real de saldo, gasto e prédios pendentes, aviso listando prédios desconectados antes de ligar a rede e resumo rápido da simulação em 30 batidas.
 - Construção e edição de peças de rede (cabo comum, fibra, roteador e antena) com conexões visuais ortogonais, controle de orçamento em tempo real, aviso exato de moedas faltando, remoção por botão dedicado ou clique repetido (toggle) e avisos visuais/textuais para antena sem cabo e encontro de 3 ou mais caminhos sem roteador.
 - Base isométrica em Phaser 4 (losango 64×32) com ordenação de profundidade, texturas pixel-art de terrenos e prédios, seletor de prévia de mapas (`fase-01`, `fase-02`, `fase-03` e `20×20`), zoom inteiro (`1×`, `2×`, `3×`), arraste com limites (mouse e toque) e botão de centralizar.
 - Destaque visual e validação de casa antes de confirmar (com segundo indicador visual e mensagem clara sem descontar moedas) e confirmação em 2 toques no celular.

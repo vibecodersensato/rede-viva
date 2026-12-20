@@ -4,10 +4,20 @@ import fase02 from '../data/fase-02.json';
 import fase03 from '../data/fase-03.json';
 import {
   FERRAMENTA_REMOVER,
-  criarEstadoRede,
   obterPeca,
   tentarAplicarAcao,
 } from '../logic/construcao.js';
+import {
+  criarHistorico,
+  desfazer,
+  limparRede,
+  listarPrediosPendentes,
+  podeDesfazer,
+  podeRefazer,
+  refazer,
+  registrarEstado,
+} from '../logic/historico.js';
+import { simularRede } from '../logic/simulacao.js';
 import {
   clampCameraTarget,
   getMapBounds,
@@ -59,7 +69,8 @@ export class JogoScene extends Phaser.Scene {
     super('JogoScene');
     this.mapaAtualId = 'fase-01';
     this.ferramentaAtual = 'cabo-comum';
-    this.estadoRede = criarEstadoRede(fase01);
+    this.historico = criarHistorico(fase01);
+    this.estadoRede = this.historico.presente;
     this.zoomIndex = 0;
     this.celulaDestacada = null;
     this.arrastando = false;
@@ -98,7 +109,8 @@ export class JogoScene extends Phaser.Scene {
     if (!MAPAS_DISPONIVEIS[idMapa]) return;
     this.mapaAtualId = idMapa;
     const fase = this.getFaseAtual();
-    this.estadoRede = criarEstadoRede(fase);
+    this.historico = criarHistorico(fase);
+    this.estadoRede = this.historico.presente;
     this.celulaDestacada = null;
     this.mapaVisual.renderizar(fase);
     this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
@@ -110,9 +122,53 @@ export class JogoScene extends Phaser.Scene {
     this.centralizarCamera();
 
     this.callbacks.onMapChange?.(fase);
-    this.callbacks.onNetworkChange?.(this.estadoRede);
+    this.emitirEstadoRede();
     this.callbacks.onZoomChange?.(NIVEIS_ZOOM[this.zoomIndex]);
     this.callbacks.onCellHighlight?.(null);
+  }
+
+  emitirEstadoRede() {
+    const fase = this.getFaseAtual();
+    const pendencias = listarPrediosPendentes(fase, this.estadoRede.pecas);
+    this.callbacks.onNetworkChange?.({
+      ...this.estadoRede,
+      pendencias,
+      podeDesfazer: podeDesfazer(this.historico),
+      podeRefazer: podeRefazer(this.historico),
+    });
+  }
+
+  desfazerAcao() {
+    if (!podeDesfazer(this.historico)) return;
+    this.historico = desfazer(this.historico);
+    this.estadoRede = this.historico.presente;
+    this.mapaVisual.renderizarPecas(this.getFaseAtual(), this.estadoRede.pecas, this.estadoRede.avisos);
+    this.emitirEstadoRede();
+  }
+
+  refazerAcao() {
+    if (!podeRefazer(this.historico)) return;
+    this.historico = refazer(this.historico);
+    this.estadoRede = this.historico.presente;
+    this.mapaVisual.renderizarPecas(this.getFaseAtual(), this.estadoRede.pecas, this.estadoRede.avisos);
+    this.emitirEstadoRede();
+  }
+
+  limparTudo() {
+    const fase = this.getFaseAtual();
+    this.historico = limparRede(fase, this.historico);
+    this.estadoRede = this.historico.presente;
+    this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
+    this.emitirEstadoRede();
+  }
+
+  obterPendencias() {
+    return listarPrediosPendentes(this.getFaseAtual(), this.estadoRede.pecas);
+  }
+
+  executarTesteRapido() {
+    const fase = this.getFaseAtual();
+    return simularRede(fase, { pecas: this.estadoRede.pecas });
   }
 
   selecionarFerramenta(idFerramenta) {
@@ -272,7 +328,12 @@ export class JogoScene extends Phaser.Scene {
         celulaPonteiro.row,
         this.ferramentaAtual,
       );
-      this.estadoRede = acao.estado;
+      if (acao.ok) {
+        this.historico = registrarEstado(this.historico, acao.estado);
+        this.estadoRede = this.historico.presente;
+      } else {
+        this.estadoRede = acao.estado;
+      }
       this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
 
       const dentro =
@@ -295,7 +356,7 @@ export class JogoScene extends Phaser.Scene {
         moedasFaltando: acao.moedasFaltando,
         celula: dentro ? { col: celulaPonteiro.col, row: celulaPonteiro.row } : null,
       });
-      this.callbacks.onNetworkChange?.(this.estadoRede);
+      this.emitirEstadoRede();
     });
 
     this.input.on('wheel', (_pointer, _gameObjects, _dx, dy) => {

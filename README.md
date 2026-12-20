@@ -9,6 +9,27 @@ Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos in
 - **Professor em aula:** demonstra gargalos, prioridade e rotas alternativas abrindo diretamente qualquer fase.
 - **Autor de fases novas:** cria e valida novos desafios dentro das regras do jogo.
 
+## Tecnologias
+
+- **Phaser 4** (mapa isométrico, sprites e áudio, sem física pronta)
+- **JavaScript (ES Modules)**
+- **Vite** (desenvolvimento e build) e **Vitest** (testes automatizados)
+- **GitHub Pages** com **GitHub Actions** (hospedagem e publicação estática gratuita)
+
+## Comandos
+
+Execute dentro da pasta do código:
+
+| Ação | Comando |
+|---|---|
+| Instalar dependências | `npm install` |
+| Rodar em desenvolvimento | `npm run dev` |
+| Gerar build | `npm run build` |
+| Executar testes | `npx vitest run` |
+| Verificar código (lint) | `npx eslint .` |
+| Verificar atualizações | `npm outdated` |
+| Auditoria de segurança | `npm audit` |
+
 ## Este projeto foi criado com Urdume
 
 <a href="https://github.com/gustavoguanabara/urdume"><picture><source media="(prefers-color-scheme: dark)" srcset="urdume/imgs/urdume-flat-light.png"><img src="urdume/imgs/urdume-flat-dark.png" width="80" align="left" alt="Símbolo do Urdume"></picture></a>

@@ -1,0 +1,28 @@
+{
+  "id": "fase-03",
+  "nome": "Prioridade do hospital",
+  "conceito": "Prioridade de atendimento",
+  "mapa": { "largura": 6, "altura": 5, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "hospital-1", "tipo": "hospital", "x": 3, "y": 1 },
+    { "id": "casa-1", "tipo": "casa", "x": 4, "y": 2 },
+    { "id": "casa-2", "tipo": "casa", "x": 3, "y": 3 }
+  ],
+  "orcamento": 15,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador"],
+  "objetivo": { "percentualMinimo": 80 },
+  "estrelas": {
+    "economiaMax": 12,
+    "especial": { "tipo": "hospital-100" }
+  },
+  "dica": "Garanta o caminho compartilhado ate o roteador para atender o hospital primeiro.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 2 },
+      { "tipo": "fibra", "x": 2, "y": 2 },
+      { "tipo": "roteador", "x": 3, "y": 2 }
+    ]
+  }
+}

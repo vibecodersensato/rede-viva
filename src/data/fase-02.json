@@ -1,0 +1,28 @@
+{
+  "id": "fase-02",
+  "nome": "Tres casas e o gargalo",
+  "conceito": "Gargalo e troca por fibra",
+  "mapa": { "largura": 6, "altura": 5, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "casa-1", "tipo": "casa", "x": 3, "y": 1 },
+    { "id": "casa-2", "tipo": "casa", "x": 4, "y": 2 },
+    { "id": "casa-3", "tipo": "casa", "x": 3, "y": 3 }
+  ],
+  "orcamento": 15,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 11,
+    "especial": { "tipo": "sem-gargalo" }
+  },
+  "dica": "Use fibra no trecho compartilhado antes do roteador.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 2 },
+      { "tipo": "fibra", "x": 2, "y": 2 },
+      { "tipo": "roteador", "x": 3, "y": 2 }
+    ]
+  }
+}

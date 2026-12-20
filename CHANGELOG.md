@@ -6,6 +6,9 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 
 ### Adicionado
 
+- Base isométrica em Phaser 4 (losango 64×32) com ordenação de profundidade, texturas pixel-art de terrenos e prédios, seletor de prévia de mapas (`fase-01`, `fase-02`, `fase-03` e `20×20`), zoom inteiro (`1×`, `2×`, `3×`), arraste com limites (mouse e toque) e botão de centralizar.
+- Destaque visual e validação de casa antes de confirmar (com segundo indicador visual e mensagem clara sem descontar moedas) e confirmação em 2 toques no celular.
+- Interface HTML/CSS responsiva (barra de peças abaixo do mapa no celular em pé), tema claro/escuro automático e carregamento local de logo, fontes e ícones.
 - Estrutura inicial do projeto com Vite, Vitest, ESLint e workflow de publicação para o GitHub Pages.
 - Núcleo de simulação determinística de 30 batidas com roteamento por caminho mais curto, filas com limite de espera de 5 batidas, capacidade por trecho/antena, prioridade hospital > escola > casa e suporte a cabo rompido.
 - Montagem do grafo de rede com regra de roteador para 3 ou mais saídas e alcance em cruz da antena.

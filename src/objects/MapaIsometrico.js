@@ -1,0 +1,204 @@
+import {
+  TILE_HEIGHT,
+  TILE_WIDTH,
+  getCellDepth,
+  getCellTerrain,
+  gridToIso,
+} from '../logic/isometric.js';
+
+const CORES = {
+  grama: { topo: 0xc5d8b6, esq: 0xa1b892, dir: 0x8ea67f, borda: 0x6f8760 },
+  areia: { topo: 0xede4d0, esq: 0xd5c9af, dir: 0xc4b79b, borda: 0xa49679 },
+  rio: { topo: 0x7cc6e8, esq: 0x56a3c7, dir: 0x458fb2, borda: 0x2f6d8c },
+  central: { topo: 0x0277bd, esq: 0x005e96, dir: 0x004670, detalhe: 0x00b4d8 },
+  casa: { topo: 0xd9822b, esq: 0xc2593f, dir: 0x9b432e, detalhe: 0xfef9ef },
+  escola: { topo: 0xd97706, esq: 0x0277bd, dir: 0x005e96, detalhe: 0xfef9ef },
+  hospital: { topo: 0xffffff, esq: 0xe7e2d8, dir: 0xc0c7d2, detalhe: 0xba1a1a },
+  destaqueValido: 0x00b4d8,
+  destaqueInvalido: 0xba1a1a,
+};
+
+function drawDiamond(graphics, cx, cy, width, height, fill, stroke, lineWidth = 1) {
+  const hw = width / 2;
+  const hh = height / 2;
+  graphics.fillStyle(fill, 1);
+  graphics.beginPath();
+  graphics.moveTo(cx, cy);
+  graphics.lineTo(cx + hw, cy + hh);
+  graphics.lineTo(cx, cy + height);
+  graphics.lineTo(cx - hw, cy + hh);
+  graphics.closePath();
+  graphics.fillPath();
+
+  if (stroke !== null && stroke !== undefined) {
+    graphics.lineStyle(lineWidth, stroke, 1);
+    graphics.strokePath();
+  }
+}
+
+function drawIsoBlock(graphics, cx, topY, width, height, depth, colors) {
+  const hw = width / 2;
+  const hh = height / 2;
+
+  // Face esquerda
+  graphics.fillStyle(colors.esq, 1);
+  graphics.beginPath();
+  graphics.moveTo(cx - hw, topY + hh);
+  graphics.lineTo(cx, topY + height);
+  graphics.lineTo(cx, topY + height + depth);
+  graphics.lineTo(cx - hw, topY + hh + depth);
+  graphics.closePath();
+  graphics.fillPath();
+
+  // Face direita
+  graphics.fillStyle(colors.dir, 1);
+  graphics.beginPath();
+  graphics.moveTo(cx + hw, topY + hh);
+  graphics.lineTo(cx, topY + height);
+  graphics.lineTo(cx, topY + height + depth);
+  graphics.lineTo(cx + hw, topY + hh + depth);
+  graphics.closePath();
+  graphics.fillPath();
+
+  // Face superior
+  drawDiamond(graphics, cx, topY, width, height, colors.topo, colors.borda ?? null, 1);
+}
+
+/**
+ * Gera texturas isometricas pixel-art (64x32) reutilizaveis para terreno e predios.
+ */
+export function garantirTexturasIsometricas(scene) {
+  const espessura = 10;
+  const tileCanvasH = TILE_HEIGHT + espessura + 2;
+
+  for (const tipo of ['grama', 'areia', 'rio']) {
+    const key = `tile-${tipo}`;
+    if (scene.textures.exists(key)) continue;
+
+    const g = scene.make.graphics({ x: 0, y: 0, add: false });
+    drawIsoBlock(g, TILE_WIDTH / 2, 1, TILE_WIDTH - 2, TILE_HEIGHT - 2, espessura, CORES[tipo]);
+    g.generateTexture(key, TILE_WIDTH, tileCanvasH);
+    g.destroy();
+  }
+
+  const prediosConfig = [
+    { tipo: 'central', altura: 28, largura: 42, baseH: 21 },
+    { tipo: 'casa', altura: 16, largura: 36, baseH: 18 },
+    { tipo: 'escola', altura: 22, largura: 44, baseH: 22 },
+    { tipo: 'hospital', altura: 26, largura: 42, baseH: 21 },
+  ];
+
+  for (const cfg of prediosConfig) {
+    const key = `predio-${cfg.tipo}`;
+    if (scene.textures.exists(key)) continue;
+
+    const texW = 64;
+    const texH = 68;
+    const topY = texH - cfg.altura - cfg.baseH - 8;
+    const g = scene.make.graphics({ x: 0, y: 0, add: false });
+
+    drawIsoBlock(g, texW / 2, topY, cfg.largura, cfg.baseH, cfg.altura, CORES[cfg.tipo]);
+
+    // Detalhe caracteristico para diferenciar sem depender so da cor
+    g.fillStyle(CORES[cfg.tipo].detalhe, 1);
+    if (cfg.tipo === 'hospital') {
+      g.fillRect(texW / 2 - 2, topY + 5, 4, 10);
+      g.fillRect(texW / 2 - 5, topY + 8, 10, 4);
+    } else if (cfg.tipo === 'central') {
+      g.fillRect(texW / 2 - 2, topY - 12, 4, 12);
+      g.fillCircle(texW / 2, topY - 12, 4);
+    } else if (cfg.tipo === 'escola') {
+      g.fillRect(texW / 2 - 12, topY + cfg.baseH + 4, 6, 6);
+      g.fillRect(texW / 2 - 4, topY + cfg.baseH + 8, 6, 6);
+    } else {
+      g.fillRect(texW / 2 - 9, topY + cfg.baseH + 4, 5, 5);
+    }
+
+    g.generateTexture(key, texW, texH);
+    g.destroy();
+  }
+}
+
+export class MapaIsometrico {
+  constructor(scene) {
+    this.scene = scene;
+    this.sprites = [];
+    this.cursor = scene.add.graphics();
+    this.cursor.setVisible(false);
+  }
+
+  limpar() {
+    for (const sprite of this.sprites) {
+      sprite.destroy();
+    }
+    this.sprites = [];
+    this.cursor.clear();
+    this.cursor.setVisible(false);
+  }
+
+  renderizar(fase) {
+    this.limpar();
+    garantirTexturasIsometricas(this.scene);
+
+    const largura = fase?.mapa?.largura ?? 0;
+    const altura = fase?.mapa?.altura ?? 0;
+
+    for (let row = 0; row < altura; row += 1) {
+      for (let col = 0; col < largura; col += 1) {
+        const pos = gridToIso(col, row);
+        const terreno = getCellTerrain(fase, col, row);
+        const tile = this.scene.add.image(pos.x, pos.y - 1, `tile-${terreno}`);
+        tile.setOrigin(0.5, 0);
+        tile.setDepth(getCellDepth(col, row, 0));
+        this.sprites.push(tile);
+      }
+    }
+
+    for (const predio of fase?.predios ?? []) {
+      const pos = gridToIso(predio.x, predio.y);
+      const sprite = this.scene.add.image(pos.x, pos.y + TILE_HEIGHT / 2 + 6, `predio-${predio.tipo}`);
+      sprite.setOrigin(0.5, 1);
+      sprite.setDepth(getCellDepth(predio.x, predio.y, 1));
+      this.sprites.push(sprite);
+    }
+  }
+
+  destacarCelula(col, row, valida, confirmada = false) {
+    if (col === null || row === null) {
+      this.cursor.setVisible(false);
+      return;
+    }
+
+    const pos = gridToIso(col, row);
+    const cor = valida ? CORES.destaqueValido : CORES.destaqueInvalido;
+    const alphaFill = confirmada ? 0.42 : 0.25;
+    const espessura = confirmada ? 3 : 2;
+
+    this.cursor.clear();
+    this.cursor.fillStyle(cor, alphaFill);
+    this.cursor.beginPath();
+    this.cursor.moveTo(pos.x, pos.y);
+    this.cursor.lineTo(pos.x + TILE_WIDTH / 2, pos.y + TILE_HEIGHT / 2);
+    this.cursor.lineTo(pos.x, pos.y + TILE_HEIGHT);
+    this.cursor.lineTo(pos.x - TILE_WIDTH / 2, pos.y + TILE_HEIGHT / 2);
+    this.cursor.closePath();
+    this.cursor.fillPath();
+
+    this.cursor.lineStyle(espessura, cor, 1);
+    this.cursor.strokePath();
+
+    if (!valida) {
+      // Marca visual em X para nao depender apenas da cor vermelha
+      this.cursor.lineStyle(2, cor, 1);
+      this.cursor.beginPath();
+      this.cursor.moveTo(pos.x - 10, pos.y + TILE_HEIGHT / 2 - 5);
+      this.cursor.lineTo(pos.x + 10, pos.y + TILE_HEIGHT / 2 + 5);
+      this.cursor.moveTo(pos.x + 10, pos.y + TILE_HEIGHT / 2 - 5);
+      this.cursor.lineTo(pos.x - 10, pos.y + TILE_HEIGHT / 2 + 5);
+      this.cursor.strokePath();
+    }
+
+    this.cursor.setDepth(getCellDepth(col, row, 2));
+    this.cursor.setVisible(true);
+  }
+}

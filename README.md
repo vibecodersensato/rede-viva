@@ -18,6 +18,7 @@ Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos in
 
 ## Estado atual
 
+- Controles de edição com desfazer, refazer e limpar tudo (com confirmação), painel em tempo real de saldo, gasto e prédios pendentes, aviso de prédios desconectados antes de ligar e verificação rápida do resultado em 30 batidas.
 - Construção e remoção de cabo comum (1 moeda), fibra (3 moedas), roteador (5 moedas) e antena (8 moedas) com débito/devolução de moedas, toggle ao clicar na mesma peça, botão dedicado **Remover** e avisos visuais para antena sem cabo e encontro de 3 ou mais caminhos sem roteador.
 - Base isométrica em Phaser 4 com visão de ângulo único (64×32), ordenação de profundidade, zoom inteiro (1×, 2×, 3×), arraste com limites, layout responsivo para celular em pé e destaque/validação de casa antes de confirmar.
 - Identidade visual local (logo, fontes e ícones sem dependência de internet) com suporte automático a tema claro e escuro.

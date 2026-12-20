@@ -1,0 +1,29 @@
+{
+  "id": "fase-04",
+  "nome": "Gargalo",
+  "conceito": "Dividir caminhos para evitar gargalo",
+  "mapa": { "largura": 6, "altura": 5, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "casa-1", "tipo": "casa", "x": 1, "y": 0 },
+    { "id": "casa-2", "tipo": "casa", "x": 3, "y": 2 },
+    { "id": "casa-3", "tipo": "casa", "x": 2, "y": 3 }
+  ],
+  "orcamento": 12,
+  "pecasLiberadas": ["cabo-comum", "roteador"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 8,
+    "especial": { "tipo": "sem-gargalo" }
+  },
+  "dica": "Separe uma casa por outro lado da central para o cabo comum nao passar de 2 pacotes.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "cabo-comum", "x": 0, "y": 1 },
+      { "tipo": "cabo-comum", "x": 0, "y": 0 },
+      { "tipo": "cabo-comum", "x": 1, "y": 2 },
+      { "tipo": "roteador", "x": 2, "y": 2 }
+    ]
+  }
+}

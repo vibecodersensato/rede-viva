@@ -1,0 +1,39 @@
+{
+  "id": "fase-09",
+  "nome": "Rota alternativa",
+  "conceito": "Dois caminhos para dividir o fluxo",
+  "mapa": {
+    "largura": 6,
+    "altura": 5,
+    "celulasBloqueadas": [
+      { "x": 2, "y": 2, "tipo": "pedra" }
+    ]
+  },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "escola-1", "tipo": "escola", "x": 4, "y": 2 }
+  ],
+  "orcamento": 14,
+  "pecasLiberadas": ["cabo-comum", "roteador"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 10,
+    "especial": { "tipo": "sem-gargalo" }
+  },
+  "dica": "Passe dois caminhos de cabo comum, um por cima e outro por baixo do obstaculo.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "cabo-comum", "x": 0, "y": 1 },
+      { "tipo": "cabo-comum", "x": 1, "y": 1 },
+      { "tipo": "cabo-comum", "x": 2, "y": 1 },
+      { "tipo": "cabo-comum", "x": 3, "y": 1 },
+      { "tipo": "cabo-comum", "x": 4, "y": 1 },
+      { "tipo": "cabo-comum", "x": 0, "y": 3 },
+      { "tipo": "cabo-comum", "x": 1, "y": 3 },
+      { "tipo": "cabo-comum", "x": 2, "y": 3 },
+      { "tipo": "cabo-comum", "x": 3, "y": 3 },
+      { "tipo": "cabo-comum", "x": 4, "y": 3 }
+    ]
+  }
+}

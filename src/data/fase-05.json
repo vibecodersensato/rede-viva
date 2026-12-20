@@ -1,0 +1,27 @@
+{
+  "id": "fase-05",
+  "nome": "Fibra optica",
+  "conceito": "Fibra para atender escolas com mais demanda",
+  "mapa": { "largura": 6, "altura": 5, "celulasBloqueadas": [] },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "escola-1", "tipo": "escola", "x": 4, "y": 2 },
+    { "id": "casa-1", "tipo": "casa", "x": 3, "y": 1 }
+  ],
+  "orcamento": 15,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 11,
+    "especial": { "tipo": "sem-perdas" }
+  },
+  "dica": "A escola pede 3 pacotes por batida: use fibra no trecho ate o roteador.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 2 },
+      { "tipo": "fibra", "x": 2, "y": 2 },
+      { "tipo": "roteador", "x": 3, "y": 2 }
+    ]
+  }
+}

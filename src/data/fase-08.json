@@ -1,0 +1,38 @@
+{
+  "id": "fase-08",
+  "nome": "Antena cheia",
+  "conceito": "Capacidade limitada da antena",
+  "mapa": {
+    "largura": 6,
+    "altura": 5,
+    "celulasBloqueadas": [
+      { "x": 3, "y": 0, "tipo": "rio" },
+      { "x": 3, "y": 1, "tipo": "rio" },
+      { "x": 3, "y": 2, "tipo": "rio" },
+      { "x": 3, "y": 3, "tipo": "rio" },
+      { "x": 3, "y": 4, "tipo": "rio" }
+    ]
+  },
+  "predios": [
+    { "id": "central", "tipo": "central", "x": 0, "y": 2 },
+    { "id": "escola-1", "tipo": "escola", "x": 4, "y": 1 },
+    { "id": "casa-1", "tipo": "casa", "x": 4, "y": 3 }
+  ],
+  "orcamento": 28,
+  "pecasLiberadas": ["cabo-comum", "fibra", "roteador", "antena"],
+  "objetivo": { "percentualMinimo": 100 },
+  "estrelas": {
+    "economiaMax": 24,
+    "especial": { "tipo": "sem-gargalo" }
+  },
+  "dica": "Cada antena atende ate 3 pacotes por batida: use duas antenas ligadas por um roteador.",
+  "caboRompidoAutomatico": false,
+  "solucao": {
+    "pecas": [
+      { "tipo": "fibra", "x": 1, "y": 2 },
+      { "tipo": "roteador", "x": 2, "y": 2 },
+      { "tipo": "antena", "x": 2, "y": 1 },
+      { "tipo": "antena", "x": 2, "y": 3 }
+    ]
+  }
+}

@@ -27,9 +27,16 @@ export function iniciarHud() {
   const botoesPeca = Array.from(document.querySelectorAll('.peca-item'));
 
   let cenaAtual = null;
+  let resultadoFixado = false;
 
   function atualizarFeedback(info, confirmado = false) {
-    cardFeedback.classList.remove('estado-valido', 'estado-invalido');
+    if (!confirmado && resultadoFixado) {
+      return;
+    }
+    if (confirmado) {
+      resultadoFixado = false;
+    }
+    cardFeedback.classList.remove('estado-valido', 'estado-invalido', 'estado-aviso');
 
     if (!info) {
       feedbackIcone.textContent = 'info';
@@ -77,6 +84,7 @@ export function iniciarHud() {
 
     scene.setCallbacks({
       onMapChange(fase) {
+        resultadoFixado = false;
         faseSubtitulo.textContent = fase.nome;
         saldoValor.textContent = fase.orcamento > 0 ? String(fase.orcamento) : 'Livre';
       },
@@ -133,6 +141,7 @@ export function iniciarHud() {
     const totalEntregues = resultado.totalEntregues ?? 0;
     const pct = totalPedidos > 0 ? Math.round((totalEntregues / totalPedidos) * 100) : 0;
 
+    resultadoFixado = true;
     cardFeedback.classList.remove('estado-invalido', 'estado-aviso');
     cardFeedback.classList.add('estado-valido');
     feedbackIcone.textContent = 'star';
@@ -142,10 +151,12 @@ export function iniciarHud() {
   }
 
   btnDesfazer.addEventListener('click', () => {
+    resultadoFixado = false;
     cenaAtual?.desfazerAcao();
   });
 
   btnRefazer.addEventListener('click', () => {
+    resultadoFixado = false;
     cenaAtual?.refazerAcao();
   });
 
@@ -159,6 +170,7 @@ export function iniciarHud() {
 
   btnLimparConfirmar.addEventListener('click', () => {
     modalLimpar.hidden = true;
+    resultadoFixado = false;
     cenaAtual?.limparTudo();
     cardFeedback.classList.remove('estado-invalido', 'estado-aviso');
     cardFeedback.classList.add('estado-valido');

@@ -32,16 +32,20 @@ export function iniciarHud() {
     if (info.valida) {
       cardFeedback.classList.add('estado-valido');
       feedbackIcone.textContent = confirmado ? 'star' : 'info';
-      feedbackTitulo.textContent = confirmado
-        ? `${posTexto} selecionada`
-        : `${posTexto} livre`;
-      feedbackDetalhe.textContent = confirmado
-        ? 'Prévia confirmada sem gastar moedas. A colocação de peças entra na próxima etapa.'
-        : info.motivo;
+      if (confirmado && info.acao === 'remover') {
+        feedbackTitulo.textContent = `${posTexto}: peça removida`;
+      } else if (confirmado && info.acao === 'trocar') {
+        feedbackTitulo.textContent = `${posTexto}: peça trocada`;
+      } else if (confirmado) {
+        feedbackTitulo.textContent = `${posTexto}: peça colocada`;
+      } else {
+        feedbackTitulo.textContent = `${posTexto} livre`;
+      }
+      feedbackDetalhe.textContent = info.motivo;
     } else {
       cardFeedback.classList.add('estado-invalido');
       feedbackIcone.textContent = 'warning';
-      feedbackTitulo.textContent = `${posTexto} não permite esta peça`;
+      feedbackTitulo.textContent = `${posTexto} não permite esta ação`;
       feedbackDetalhe.textContent = `${info.motivo} Nenhuma moeda foi descontada.`;
     }
   }
@@ -61,6 +65,19 @@ export function iniciarHud() {
       onMapChange(fase) {
         faseSubtitulo.textContent = fase.nome;
         saldoValor.textContent = fase.orcamento > 0 ? String(fase.orcamento) : 'Livre';
+      },
+      onNetworkChange(estadoRede) {
+        saldoValor.textContent = estadoRede.orcamentoIlimitado ? 'Livre' : String(estadoRede.saldo);
+        if (estadoRede.avisos?.length > 0) {
+          const aviso = estadoRede.avisos[0];
+          cardFeedback.classList.remove('estado-valido');
+          cardFeedback.classList.add('estado-aviso');
+          feedbackIcone.textContent = 'warning';
+          feedbackTitulo.textContent = `Atenção na casa (${aviso.x + 1}, ${aviso.y + 1})`;
+          feedbackDetalhe.textContent = aviso.mensagem;
+        } else {
+          cardFeedback.classList.remove('estado-aviso');
+        }
       },
       onZoomChange(zoom) {
         zoomValor.textContent = `${zoom}×`;

@@ -1,3 +1,4 @@
+import { cidadeLivreLiberada } from '../logic/cidade-livre.js';
 import {
   FASES,
   TOTAL_ESTRELAS_CAMPANHA,
@@ -32,6 +33,7 @@ export function criarPainelMapaFases({
   const btnFechar = document.getElementById('btn-mapa-fechar');
   const toggleProfessor = document.getElementById('toggle-modo-professor');
   const avisoProfessor = document.getElementById('mapa-professor-aviso');
+  const btnCidadeLivre = document.getElementById('btn-abrir-cidade-livre');
 
   function atualizar(progresso, faseAtualId) {
     if (!backdrop || !gradeEl || !totalEl) return;
@@ -45,6 +47,14 @@ export function criarPainelMapaFases({
     }
     if (avisoProfessor) {
       avisoProfessor.hidden = !modoProfessor;
+    }
+
+    if (btnCidadeLivre) {
+      const livre = cidadeLivreLiberada(progresso);
+      btnCidadeLivre.disabled = !livre;
+      btnCidadeLivre.textContent = livre
+        ? 'Cidade livre (20×20)'
+        : 'Cidade livre (vence a fase 6)';
     }
 
     gradeEl.innerHTML = '';

@@ -1,10 +1,14 @@
 import {
   armazenamentoDisponivel,
+  carregarCidadeLivreLocal,
   carregarMontagensLocal,
+  carregarPreferenciasLocal,
   carregarProgressoLocal,
   carregarUltimaFaseLocal,
   limparDadosRedeViva,
+  salvarCidadeLivreLocal,
   salvarMontagemFase,
+  salvarPreferenciasLocal,
   salvarProgressoLocal,
   salvarUltimaFaseLocal,
 } from '../logic/armazenamento.js';
@@ -47,6 +51,9 @@ const ICONE_RETOMAR_HTML = '<span class="material-symbols-outlined" aria-hidden=
 export function iniciarHud() {
   const faseSubtitulo = document.getElementById('fase-subtitulo');
   const btnAbrirMapa = document.getElementById('btn-abrir-mapa');
+  const btnAbrirCidadeLivre = document.getElementById('btn-abrir-cidade-livre');
+  const toggleMovimentoReduzido = document.getElementById('toggle-movimento-reduzido');
+  const botoesSomenteLivre = Array.from(document.querySelectorAll('[data-somente-livre="true"]'));
   const btnAbrirCreditos = document.getElementById('btn-abrir-creditos');
   const modalCreditos = document.getElementById('modal-creditos');
   const creditosLista = document.getElementById('creditos-lista');
@@ -130,6 +137,26 @@ export function iniciarHud() {
 
   let progresso = storageOk ? carregarProgressoLocal() : criarProgressoInicial();
   let montagensSalvas = storageOk ? carregarMontagensLocal() : {};
+  let cidadeLivreSalva = storageOk ? carregarCidadeLivreLocal() : { predios: [], pecas: [], rompidos: [] };
+  const sistemaPrefereReduzido =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let preferencias = storageOk
+    ? carregarPreferenciasLocal()
+    : { volume: 0.7, mudo: false, movimentoReduzido: sistemaPrefereReduzido };
+
+  function aplicarMovimentoReduzido(ativo) {
+    preferencias = { ...preferencias, movimentoReduzido: Boolean(ativo) };
+    document.body.classList.toggle('movimento-reduzido', preferencias.movimentoReduzido);
+    if (toggleMovimentoReduzido) {
+      toggleMovimentoReduzido.checked = preferencias.movimentoReduzido;
+    }
+    cenaAtual?.setMovimentoReduzido?.(preferencias.movimentoReduzido);
+    if (storageOk) {
+      salvarPreferenciasLocal(preferencias);
+    }
+  }
+  aplicarMovimentoReduzido(preferencias.movimentoReduzido);
   let estadoTentativas = criarEstadoTentativas(FASES[0].id);
   let faseAtualId = FASES[0].id;
   let resultadoRegistradoChave = null;
@@ -514,6 +541,7 @@ export function iniciarHud() {
 
   function conectarCena(scene) {
     cenaAtual = scene;
+    scene.setMovimentoReduzido?.(preferencias.movimentoReduzido);
 
     scene.setCallbacks({
       onMapChange(fase) {
@@ -521,16 +549,32 @@ export function iniciarHud() {
         resultadoRegistradoChave = null;
         faseAtualId = fase.id;
         estadoTentativas = criarEstadoTentativas(fase.id);
-        if (storageOk && !restaurandoBoot) {
+        const modoLivre = Boolean(fase.modoLivre);
+        for (const btn of botoesSomenteLivre) {
+          btn.hidden = !modoLivre;
+        }
+        if (storageOk && !restaurandoBoot && !modoLivre) {
           salvarUltimaFaseLocal(fase.id);
         }
         faseSubtitulo.textContent = fase.nome;
-        saldoValor.textContent = fase.orcamento > 0 ? String(fase.orcamento) : 'Livre';
+        saldoValor.textContent = modoLivre || !Number.isFinite(fase.orcamento) || fase.orcamento <= 0
+          ? 'Livre'
+          : String(fase.orcamento);
         atualizarBadgeTopo();
-        atualizarCardObjetivo(fase);
+        if (modoLivre && cardObjetivo) {
+          cardObjetivo.hidden = true;
+        } else {
+          atualizarCardObjetivo(fase);
+        }
+      },
+      onFreeCityChange(dados) {
+        cidadeLivreSalva = dados;
+        if (storageOk) {
+          salvarCidadeLivreLocal(dados);
+        }
       },
       onNetworkChange(estadoRede) {
-        if (storageOk && !restaurandoBoot && faseAtualId) {
+        if (storageOk && !restaurandoBoot && faseAtualId && faseAtualId !== 'cidade-livre') {
           montagensSalvas[faseAtualId] = {
             pecas: (estadoRede.pecas ?? []).map((p) => ({ ...p })),
           };
@@ -648,6 +692,66 @@ export function iniciarHud() {
 
   btnCreditosFechar?.addEventListener('click', () => {
     if (modalCreditos) modalCreditos.hidden = true;
+  });
+
+  btnAbrirCidadeLivre?.addEventListener('click', () => {
+    painelMapa.fechar();
+    cenaAtual?.carregarCidadeLivre(cidadeLivreSalva, progresso);
+  });
+
+  toggleMovimentoReduzido?.addEventListener('change', (e) => {
+    aplicarMovimentoReduzido(Boolean(e.target.checked));
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!cenaAtual) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.querySelector('.modal-backdrop:not([hidden])')) return;
+
+    const tecla = e.key;
+    if (tecla === 'ArrowUp' || tecla === 'w' || tecla === 'W') {
+      e.preventDefault();
+      cenaAtual.moverCursorTeclado(0, -1);
+    } else if (tecla === 'ArrowDown' || tecla === 's' || tecla === 'S') {
+      e.preventDefault();
+      cenaAtual.moverCursorTeclado(0, 1);
+    } else if (tecla === 'ArrowLeft' || tecla === 'a' || tecla === 'A') {
+      e.preventDefault();
+      cenaAtual.moverCursorTeclado(-1, 0);
+    } else if (tecla === 'ArrowRight' || tecla === 'd' || tecla === 'D') {
+      e.preventDefault();
+      cenaAtual.moverCursorTeclado(1, 0);
+    } else if ((tecla === 'Enter' || tecla === ' ') && tag !== 'BUTTON') {
+      e.preventDefault();
+      cenaAtual.confirmarCelulaDestacada();
+    } else if (tecla === '1') {
+      atualizarPecaAtiva('cabo-comum');
+      cenaAtual.selecionarFerramenta('cabo-comum');
+    } else if (tecla === '2') {
+      atualizarPecaAtiva('fibra');
+      cenaAtual.selecionarFerramenta('fibra');
+    } else if (tecla === '3') {
+      atualizarPecaAtiva('roteador');
+      cenaAtual.selecionarFerramenta('roteador');
+    } else if (tecla === '4') {
+      atualizarPecaAtiva('antena');
+      cenaAtual.selecionarFerramenta('antena');
+    } else if (tecla === '5') {
+      atualizarPecaAtiva('remover');
+      cenaAtual.selecionarFerramenta('remover');
+    } else if (tecla === 'l' || tecla === 'L') {
+      if (cenaAtual.simulacaoAtiva()) cenaAtual.encerrarSimulacao();
+      else btnLigar?.click();
+    } else if (tecla === 'p' || tecla === 'P') {
+      cenaAtual.alternarPausaSimulacao();
+    } else if (tecla === 'v' || tecla === 'V') {
+      cenaAtual.alternarVelocidadeSimulacao();
+    } else if (tecla === 'z' || tecla === 'Z') {
+      btnDesfazer?.click();
+    } else if (tecla === 'y' || tecla === 'Y') {
+      btnRefazer?.click();
+    }
   });
 
   btnAbrirMapa?.addEventListener('click', () => {

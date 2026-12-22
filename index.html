@@ -226,9 +226,25 @@
           </label>
           <span id="mapa-professor-aviso" class="professor-aviso" hidden>Acesso livre ativo — progresso real preservado</span>
           <div class="mapa-rodape-acoes">
+            <button id="btn-abrir-creditos" class="btn-secundario" type="button">Créditos</button>
             <button id="btn-recomecar-progresso" class="btn-secundario btn-recomecar" type="button">Recomeçar progresso</button>
             <button id="btn-mapa-fechar" class="btn-secundario" type="button">Fechar</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-creditos" class="modal-backdrop" hidden>
+      <div class="modal-card creditos-modal-card" role="dialog" aria-modal="true" aria-labelledby="creditos-titulo">
+        <h2 id="creditos-titulo" class="modal-titulo">Créditos e licenças</h2>
+        <p class="resumo-subtitulo">Todos os desenhos, fontes e ícones usados no Rede Viva com seus respectivos autores e licenças.</p>
+        <div id="creditos-lista" class="creditos-lista"></div>
+        <div id="creditos-erro" class="badge-gargalo" role="alert" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+          <span id="creditos-erro-texto"></span>
+        </div>
+        <div class="modal-acoes">
+          <button id="btn-creditos-fechar" class="btn-primario" type="button">Fechar</button>
         </div>
       </div>
     </div>

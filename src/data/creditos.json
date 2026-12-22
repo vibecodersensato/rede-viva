@@ -1,0 +1,50 @@
+[
+  {
+    "id": "logo-rede-viva",
+    "categoria": "visual",
+    "nome": "Logo e ícone do Rede Viva",
+    "autor": "Equipe Rede Viva",
+    "licenca": "Próprio do projeto (uso educativo livre)",
+    "arquivo": "assets/logo.png, assets/logo-icone.png"
+  },
+  {
+    "id": "arte-isometrica",
+    "categoria": "visual",
+    "nome": "Terreno, prédios, peças e pacotes isométricos",
+    "autor": "Equipe Rede Viva",
+    "licenca": "Próprio do projeto (renderização procedural)",
+    "arquivo": "src/objects/MapaIsometrico.js"
+  },
+  {
+    "id": "fonte-pixelify-sans",
+    "categoria": "tipografia",
+    "nome": "Fonte Pixelify Sans (600, 700)",
+    "autor": "Stefie Justprince (Google Fonts)",
+    "licenca": "SIL Open Font License 1.1",
+    "arquivo": "assets/fonts/pixelify-sans/OFL.txt"
+  },
+  {
+    "id": "fonte-poppins",
+    "categoria": "tipografia",
+    "nome": "Fonte Poppins (400, 600)",
+    "autor": "Indian Type Foundry (Google Fonts)",
+    "licenca": "SIL Open Font License 1.1",
+    "arquivo": "assets/fonts/poppins/OFL.txt"
+  },
+  {
+    "id": "fonte-red-hat-mono",
+    "categoria": "tipografia",
+    "nome": "Fonte Red Hat Mono (600)",
+    "autor": "Red Hat (Google Fonts)",
+    "licenca": "SIL Open Font License 1.1",
+    "arquivo": "assets/fonts/red-hat-mono/OFL.txt"
+  },
+  {
+    "id": "icones-material-symbols",
+    "categoria": "tipografia",
+    "nome": "Ícones Material Symbols Outlined",
+    "autor": "Google",
+    "licenca": "Apache License 2.0",
+    "arquivo": "assets/fonts/material-symbols-outlined/LICENSE.txt"
+  }
+]

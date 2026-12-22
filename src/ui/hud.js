@@ -9,6 +9,7 @@ import {
   salvarUltimaFaseLocal,
 } from '../logic/armazenamento.js';
 import { avaliarEstrelas } from '../logic/avaliacao.js';
+import { carregarCreditos } from '../logic/creditos.js';
 import {
   criarEstadoTentativas,
   deveExibirDica,
@@ -46,6 +47,12 @@ const ICONE_RETOMAR_HTML = '<span class="material-symbols-outlined" aria-hidden=
 export function iniciarHud() {
   const faseSubtitulo = document.getElementById('fase-subtitulo');
   const btnAbrirMapa = document.getElementById('btn-abrir-mapa');
+  const btnAbrirCreditos = document.getElementById('btn-abrir-creditos');
+  const modalCreditos = document.getElementById('modal-creditos');
+  const creditosLista = document.getElementById('creditos-lista');
+  const creditosErro = document.getElementById('creditos-erro');
+  const creditosErroTexto = document.getElementById('creditos-erro-texto');
+  const btnCreditosFechar = document.getElementById('btn-creditos-fechar');
   const topoEstrelasBadge = document.getElementById('topo-estrelas-badge');
   const avisoArmazenamento = document.getElementById('aviso-armazenamento');
   const btnRecomecarProgresso = document.getElementById('btn-recomecar-progresso');
@@ -597,6 +604,50 @@ export function iniciarHud() {
     painelMapa.fechar();
     cenaAtual?.carregarMapa(FASES[0].id, []);
     atualizarBadgeTopo();
+  });
+
+  function abrirCreditos() {
+    if (!modalCreditos || !creditosLista) return;
+    const resposta = carregarCreditos();
+    creditosLista.innerHTML = '';
+    if (resposta.ok) {
+      if (creditosErro) creditosErro.hidden = true;
+      for (const grupo of resposta.agrupados) {
+        const secao = document.createElement('section');
+        const titulo = document.createElement('h3');
+        titulo.className = 'creditos-grupo-titulo';
+        titulo.textContent = grupo.titulo;
+        const ul = document.createElement('ul');
+        ul.className = 'creditos-itens';
+        for (const item of grupo.itens) {
+          const li = document.createElement('li');
+          li.className = 'creditos-item';
+          const nome = document.createElement('strong');
+          nome.textContent = item.nome;
+          const meta = document.createElement('span');
+          meta.className = 'creditos-item-meta';
+          meta.textContent = `${item.autor} · ${item.licenca}`;
+          li.appendChild(nome);
+          li.appendChild(meta);
+          ul.appendChild(li);
+        }
+        secao.appendChild(titulo);
+        secao.appendChild(ul);
+        creditosLista.appendChild(secao);
+      }
+    } else if (creditosErro && creditosErroTexto) {
+      creditosErroTexto.textContent = resposta.mensagem;
+      creditosErro.hidden = false;
+    }
+    modalCreditos.hidden = false;
+  }
+
+  btnAbrirCreditos?.addEventListener('click', () => {
+    abrirCreditos();
+  });
+
+  btnCreditosFechar?.addEventListener('click', () => {
+    if (modalCreditos) modalCreditos.hidden = true;
   });
 
   btnAbrirMapa?.addEventListener('click', () => {

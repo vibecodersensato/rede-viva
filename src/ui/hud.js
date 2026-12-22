@@ -549,6 +549,7 @@ export function iniciarHud() {
   function iniciarTesteAnimado() {
     if (!cenaAtual) return;
     resultadoFixado = true;
+    resultadoRegistradoChave = null;
     cardFeedback.classList.remove('estado-invalido', 'estado-aviso');
     cardFeedback.classList.add('estado-valido');
     feedbackIcone.textContent = 'play_arrow';

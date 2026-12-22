@@ -17,6 +17,7 @@ const CORES = {
   destaqueValido: 0x00b4d8,
   destaqueInvalido: 0xba1a1a,
   gargaloLaranja: 0xe65100,
+  caboRompido: 0xba1a1a,
   pacoteCasa: 0x00b4d8,
   pacoteEscola: 0xd97706,
   pacoteHospital: 0xba1a1a,
@@ -133,6 +134,9 @@ export class MapaIsometrico {
     this.gargaloLayer = scene.add.graphics();
     this.gargaloLabels = [];
     this.ultimaChaveGargalos = null;
+    this.rompidoLayer = scene.add.graphics();
+    this.rompidoLabels = [];
+    this.ultimaChaveRompidos = null;
     this.cursor = scene.add.graphics();
     this.cursor.setVisible(false);
   }
@@ -145,6 +149,12 @@ export class MapaIsometrico {
     }
     this.gargaloLabels = [];
     this.ultimaChaveGargalos = null;
+    this.rompidoLayer.clear();
+    for (const label of this.rompidoLabels) {
+      label.destroy();
+    }
+    this.rompidoLabels = [];
+    this.ultimaChaveRompidos = null;
   }
 
   limpar() {
@@ -228,7 +238,62 @@ export class MapaIsometrico {
 
     this.fluxoLayer.setDepth(5500);
 
-    // 3. Icone de alerta e numeros apenas quando o conjunto de gargalos mudar
+    // 3. Trechos rompidos (duplo indicador: cor de erro + simbolo X + rotulo)
+    const rompidos = snapshot.rompidos ?? [];
+    const chaveRompidos = rompidos.map((r) => r.id).join(',');
+    if (chaveRompidos !== this.ultimaChaveRompidos) {
+      this.rompidoLayer.clear();
+      for (const label of this.rompidoLabels) {
+        label.destroy();
+      }
+      this.rompidoLabels = [];
+      this.ultimaChaveRompidos = chaveRompidos;
+
+      for (const trecho of rompidos) {
+        if (!trecho.dePos || !trecho.paraPos) continue;
+        const p1 = centro(trecho.dePos);
+        const p2 = centro(trecho.paraPos);
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+
+        // Traco vermelho interrompido sobre o cabo
+        this.rompidoLayer.lineStyle(5, CORES.caboRompido, 0.95);
+        this.rompidoLayer.beginPath();
+        this.rompidoLayer.moveTo(p1.x, p1.y);
+        this.rompidoLayer.lineTo(mx - (p2.x - p1.x) * 0.16, my - (p2.y - p1.y) * 0.16);
+        this.rompidoLayer.moveTo(mx + (p2.x - p1.x) * 0.16, my + (p2.y - p1.y) * 0.16);
+        this.rompidoLayer.lineTo(p2.x, p2.y);
+        this.rompidoLayer.strokePath();
+
+        // Emblema circular com X branco
+        this.rompidoLayer.fillStyle(CORES.caboRompido, 1);
+        this.rompidoLayer.fillCircle(mx, my - 4, 9);
+        this.rompidoLayer.lineStyle(2, 0xffffff, 1);
+        this.rompidoLayer.strokeCircle(mx, my - 4, 9);
+        this.rompidoLayer.beginPath();
+        this.rompidoLayer.moveTo(mx - 4, my - 8);
+        this.rompidoLayer.lineTo(mx + 4, my);
+        this.rompidoLayer.moveTo(mx + 4, my - 8);
+        this.rompidoLayer.lineTo(mx - 4, my);
+        this.rompidoLayer.strokePath();
+
+        const label = this.scene.add.text(mx, my - 24, 'ROMPIDO', {
+          fontFamily: 'Red Hat Mono, monospace',
+          fontSize: '9px',
+          fontStyle: 'bold',
+          color: '#ffffff',
+          backgroundColor: '#ba1a1a',
+          padding: { x: 4, y: 2 },
+        });
+        label.setOrigin(0.5, 0.5);
+        label.setDepth(6800);
+        this.rompidoLabels.push(label);
+      }
+
+      this.rompidoLayer.setDepth(6700);
+    }
+
+    // 4. Icone de alerta e numeros apenas quando o conjunto de gargalos mudar
     const chaveGargalos = `${snapshot.ehFinal ? 'F' : 'B'}${snapshot.batida}|${gargalos
       .map((g) => `${g.trecho.id}:${g.trecho.uso}:${g.trecho.esperando}`)
       .join(',')}`;

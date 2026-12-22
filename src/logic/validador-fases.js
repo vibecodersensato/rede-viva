@@ -1,6 +1,6 @@
 import { avaliarEstrelas, calcularCustoRede } from './avaliacao.js';
+import { executarSimulacaoComRompimento } from './cabo-rompido.js';
 import { CUSTO_PECA, ESTRELAS_MAXIMO, TIPOS_PREDIO } from './constantes.js';
-import { simularRede } from './simulacao.js';
 
 /**
  * Valida uma fase e sua solucao cadastrada de 3 estrelas.
@@ -55,12 +55,7 @@ export function validarFase(fase) {
     );
   }
 
-  let resultado = simularRede(fase, fase.solucao);
-  if (fase.caboRompidoAutomatico && resultado.trechoMaisUsado) {
-    resultado = simularRede(fase, fase.solucao, {
-      trechosRompidos: [resultado.trechoMaisUsado]
-    });
-  }
+  const resultado = executarSimulacaoComRompimento(fase, fase.solucao);
 
   const avaliacao = avaliarEstrelas(fase, resultado, fase.solucao);
 

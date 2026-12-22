@@ -127,9 +127,12 @@ export function obterSnapshotVisual(estado) {
       progresso: 0,
       trechos: [],
       fluxos: [],
+      rompidos: [],
       ehFinal: false,
     };
   }
+
+  const rompidos = estado.resultado.rompimento?.detalhes ?? [];
 
   if (estado.modo === 'concluido') {
     const gargalosFinais = (estado.resultado.trechos ?? [])
@@ -151,6 +154,7 @@ export function obterSnapshotVisual(estado) {
       progresso: 1,
       trechos: gargalosFinais,
       fluxos: [],
+      rompidos,
       ehFinal: true,
     };
   }
@@ -165,6 +169,7 @@ export function obterSnapshotVisual(estado) {
       progresso: estado.progressoBatida,
       trechos: [],
       fluxos: [],
+      rompidos,
       ehFinal: false,
     };
   }
@@ -174,6 +179,7 @@ export function obterSnapshotVisual(estado) {
     progresso: estado.progressoBatida,
     trechos: detalhe.trechos ?? [],
     fluxos: detalhe.fluxos ?? [],
+    rompidos,
     ehFinal: false,
   };
 }

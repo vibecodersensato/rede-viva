@@ -23,7 +23,7 @@ import {
   encerrarPlayback,
   obterSnapshotVisual,
 } from '../logic/playback.js';
-import { simularRede } from '../logic/simulacao.js';
+import { executarSimulacaoComRompimento } from '../logic/cabo-rompido.js';
 import {
   clampCameraTarget,
   getMapBounds,
@@ -176,12 +176,7 @@ export class JogoScene extends Phaser.Scene {
   iniciarSimulacao() {
     const fase = this.getFaseAtual();
     const rede = { pecas: this.estadoRede.pecas };
-    let resultado = simularRede(fase, rede);
-    if (fase.caboRompidoAutomatico && resultado.trechoMaisUsado) {
-      resultado = simularRede(fase, rede, {
-        trechosRompidos: [resultado.trechoMaisUsado],
-      });
-    }
+    const resultado = executarSimulacaoComRompimento(fase, rede);
     this.playback = criarEstadoPlayback(resultado, this.velocidadePreferida);
     this.mapaVisual.destacarCelula(null, null, false, false);
     this.mapaVisual.renderizarSimulacao(obterSnapshotVisual(this.playback));
@@ -272,7 +267,7 @@ export class JogoScene extends Phaser.Scene {
 
   executarTesteRapido() {
     const fase = this.getFaseAtual();
-    return simularRede(fase, { pecas: this.estadoRede.pecas });
+    return executarSimulacaoComRompimento(fase, { pecas: this.estadoRede.pecas });
   }
 
   selecionarFerramenta(idFerramenta) {

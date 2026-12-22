@@ -335,6 +335,34 @@ export function iniciarHud() {
 
     const gargalos = resumirGargalos(resultado);
     resumoGargalos.innerHTML = '';
+
+    const rompidosDetalhes = resultado.rompimento?.detalhes ?? [];
+    if (rompidosDetalhes.length > 0) {
+      const badgeRompido = document.createElement('div');
+      badgeRompido.className = 'badge-rompido';
+      const iconeRompido = document.createElement('span');
+      iconeRompido.className = 'material-symbols-outlined';
+      iconeRompido.setAttribute('aria-hidden', 'true');
+      iconeRompido.textContent = 'block';
+      const textoRompido = document.createElement('span');
+      const principalRompido = rompidosDetalhes[0];
+      const impacto =
+        totalPerdidos > 0
+          ? `${totalEntregues} entregue(s) e ${totalPerdidos} perdido(s).`
+          : `Rota alternativa manteve ${totalEntregues} entregue(s).`;
+      if (resultado.rompimento?.automatico) {
+        textoRompido.textContent = `Cabo rompido automaticamente: ${principalRompido.nomeTipo} ${principalRompido.posTexto}. ${impacto}`;
+      } else {
+        textoRompido.textContent =
+          rompidosDetalhes.length === 1
+            ? `Cabo rompido manualmente: ${principalRompido.nomeTipo} ${principalRompido.posTexto}. ${impacto}`
+            : `${rompidosDetalhes.length} cabos rompidos manualmente. ${impacto}`;
+      }
+      badgeRompido.appendChild(iconeRompido);
+      badgeRompido.appendChild(textoRompido);
+      resumoGargalos.appendChild(badgeRompido);
+    }
+
     if (gargalos.length > 0) {
       const badge = document.createElement('div');
       badge.className = 'badge-gargalo';

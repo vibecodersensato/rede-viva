@@ -537,6 +537,11 @@ body {
   font-weight: 600;
 }
 
+.badge-gargalo[hidden],
+#ficha-conteudo[hidden] {
+  display: none;
+}
+
 .badge-gargalo {
   background: var(--color-error-container);
   color: var(--color-on-error-container);

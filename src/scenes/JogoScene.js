@@ -122,7 +122,7 @@ export class JogoScene extends Phaser.Scene {
       let estado = historicoInicial.presente;
       for (const peca of pecasIniciais) {
         if (!peca || typeof peca.tipo !== 'string') continue;
-        const res = tentarAplicarAcao(fase, estado, peca.tipo, peca.x, peca.y);
+        const res = tentarAplicarAcao(fase, estado, peca.x, peca.y, peca.tipo);
         if (res.ok && res.estado) {
           estado = res.estado;
         }

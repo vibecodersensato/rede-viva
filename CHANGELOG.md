@@ -6,6 +6,8 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 
 ### Adicionado
 
+- Dica automática exibida a partir da 3ª tentativa seguida sem cumprir o objetivo na mesma fase (apontando prédio sem entrega, gargalo ou orientação da fase) e zerada ao vencer ou trocar de fase.
+- Fichas curtas de conceito para todas as 12 fases, com explicação simples sem jargões e nota comparativa **Na vida real**, podendo ser abertas ao vencer ou reabertas a qualquer momento, com aviso seguro em caso de falha de leitura sem perder progresso.
 - Campanha completa de 12 fases progressivas (primeira ligação, curvas e distância, roteador, gargalo, fibra óptica, orçamento apertado, antena além do rio, antena cheia, rota alternativa, cabo rompido automático, prioridade do hospital e cidade inteira) com até 3 estrelas por fase (total de 36), exibição de objetivo e critérios antes de ligar, preservação do maior recorde de estrelas/melhor rede e botão **Próxima fase** após vencer.
 - Tela **Mapa de fases** com as 12 fases em ordem, total de estrelas (`0 / 36`), desbloqueio sequencial e alternância discreta **Modo professor** no rodapé (que libera todas as fases na sessão sem alterar o progresso real e retorna à última fase liberada ao desativar).
 - Execução animada da simulação em 30 batidas com controles de pausa, retomada, velocidade (1× e 2×) e retorno à edição, bloqueio de edição no mapa com aviso durante o teste, sinalização visual de gargalos (cor laranja, ícone de alerta e contagem de pacotes passando/esperando) mantida no resumo final e painel com totais e tabela detalhada por prédio.

@@ -1,5 +1,11 @@
 import { avaliarEstrelas } from '../logic/avaliacao.js';
 import {
+  criarEstadoTentativas,
+  deveExibirDica,
+  gerarMensagemDica,
+  registrarTentativa,
+} from '../logic/dicas.js';
+import {
   FASES,
   TOTAL_ESTRELAS_CAMPANHA,
   listarCriteriosEstrelas,
@@ -7,6 +13,7 @@ import {
   obterNumeroFase,
   obterProximaFaseId,
 } from '../logic/fases.js';
+import { carregarFichaConceito } from '../logic/fichas.js';
 import {
   formatarResumoPorPredio,
   resumirGargalos,
@@ -35,6 +42,16 @@ export function iniciarHud() {
   const objetivoEstrelasAtuais = document.getElementById('objetivo-estrelas-atuais');
   const objetivoLista = document.getElementById('objetivo-lista');
   const objetivoNota = document.getElementById('objetivo-nota');
+  const btnVerFicha = document.getElementById('btn-ver-ficha');
+  const modalFicha = document.getElementById('modal-ficha');
+  const fichaFaseTag = document.getElementById('ficha-fase-tag');
+  const fichaTitulo = document.getElementById('ficha-titulo');
+  const fichaConteudo = document.getElementById('ficha-conteudo');
+  const fichaExplicacao = document.getElementById('ficha-explicacao');
+  const fichaVidaRealTexto = document.getElementById('ficha-vida-real-texto');
+  const fichaErro = document.getElementById('ficha-erro');
+  const fichaErroTexto = document.getElementById('ficha-erro-texto');
+  const btnFichaFechar = document.getElementById('btn-ficha-fechar');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnCentralizar = document.getElementById('btn-centralizar');
@@ -59,9 +76,11 @@ export function iniciarHud() {
   const resumoSubtitulo = document.getElementById('resumo-subtitulo');
   const resumoPercentual = document.getElementById('resumo-percentual');
   const resumoEstrelas = document.getElementById('resumo-estrelas');
+  const resumoDica = document.getElementById('resumo-dica');
   const resumoTotais = document.getElementById('resumo-totais');
   const resumoGargalos = document.getElementById('resumo-gargalos');
   const resumoTabelaCorpo = document.getElementById('resumo-tabela-corpo');
+  const btnResumoFicha = document.getElementById('btn-resumo-ficha');
   const btnResumoEditar = document.getElementById('btn-resumo-editar');
   const btnResumoRepetir = document.getElementById('btn-resumo-repetir');
   const btnResumoProxima = document.getElementById('btn-resumo-proxima');
@@ -83,8 +102,29 @@ export function iniciarHud() {
   let resultadoFixado = false;
   let modoPlaybackAtual = 'inativo';
   let progresso = criarProgressoInicial();
+  let estadoTentativas = criarEstadoTentativas(FASES[0].id);
   let faseAtualId = FASES[0].id;
   let resultadoRegistradoChave = null;
+
+  function abrirFichaConceito(idFase) {
+    if (!modalFicha) return;
+    const numero = obterNumeroFase(idFase);
+    fichaFaseTag.textContent = numero ? `Ficha · Fase ${numero} de ${FASES.length}` : 'Ficha do conceito';
+    const resposta = carregarFichaConceito(idFase);
+    if (resposta.ok) {
+      fichaTitulo.textContent = resposta.ficha.titulo;
+      fichaExplicacao.textContent = resposta.ficha.explicacao;
+      fichaVidaRealTexto.textContent = resposta.ficha.vidaReal;
+      fichaConteudo.hidden = false;
+      fichaErro.hidden = true;
+    } else {
+      fichaTitulo.textContent = 'Ficha indisponível';
+      fichaConteudo.hidden = true;
+      fichaErroTexto.textContent = resposta.mensagem;
+      fichaErro.hidden = false;
+    }
+    modalFicha.hidden = false;
+  }
 
   function textoEstrelas(qtd) {
     return `${'★'.repeat(qtd)}${'☆'.repeat(Math.max(0, 3 - qtd))}`;
@@ -173,10 +213,40 @@ export function iniciarHud() {
       if (resultadoRegistradoChave !== chave) {
         resultadoRegistradoChave = chave;
         progresso = registrarResultadoFase(progresso, fase.id, avaliacao, rede);
+        estadoTentativas = registrarTentativa(estadoTentativas, fase.id, {
+          objetivoCumprido: avaliacao.objetivoCumprido,
+        });
         atualizarBadgeTopo();
         atualizarCardObjetivo(fase);
       }
       const registroDepois = obterRegistroFase(progresso, fase.id);
+
+      if (resumoDica) {
+        if (!avaliacao.objetivoCumprido && deveExibirDica(estadoTentativas)) {
+          resumoDica.hidden = false;
+          resumoDica.innerHTML = '';
+          const iconeDica = document.createElement('span');
+          iconeDica.className = 'material-symbols-outlined';
+          iconeDica.setAttribute('aria-hidden', 'true');
+          iconeDica.textContent = 'info';
+          const wrapDica = document.createElement('div');
+          wrapDica.className = 'resumo-dica-texto';
+          const tituloDica = document.createElement('strong');
+          tituloDica.textContent = `Dica (tentativa ${estadoTentativas.falhasSeguidas})`;
+          const msgDica = document.createElement('span');
+          msgDica.textContent = gerarMensagemDica(fase, resultado);
+          wrapDica.appendChild(tituloDica);
+          wrapDica.appendChild(msgDica);
+          resumoDica.appendChild(iconeDica);
+          resumoDica.appendChild(wrapDica);
+        } else {
+          resumoDica.hidden = true;
+        }
+      }
+
+      if (btnResumoFicha) {
+        btnResumoFicha.hidden = !avaliacao.objetivoCumprido;
+      }
 
       resumoEstrelas.hidden = false;
       resumoEstrelas.innerHTML = '';
@@ -219,6 +289,8 @@ export function iniciarHud() {
       }
     } else if (resumoEstrelas) {
       resumoEstrelas.hidden = true;
+      if (resumoDica) resumoDica.hidden = true;
+      if (btnResumoFicha) btnResumoFicha.hidden = true;
       if (btnResumoProxima) btnResumoProxima.hidden = true;
     }
 
@@ -387,6 +459,7 @@ export function iniciarHud() {
         resultadoFixado = false;
         resultadoRegistradoChave = null;
         faseAtualId = fase.id;
+        estadoTentativas = criarEstadoTentativas(fase.id);
         faseSubtitulo.textContent = fase.nome;
         saldoValor.textContent = fase.orcamento > 0 ? String(fase.orcamento) : 'Livre';
         atualizarBadgeTopo();
@@ -446,6 +519,18 @@ export function iniciarHud() {
     painelMapa.abrir(progresso, faseAtualId);
   });
 
+  btnVerFicha?.addEventListener('click', () => {
+    abrirFichaConceito(faseAtualId);
+  });
+
+  btnResumoFicha?.addEventListener('click', () => {
+    abrirFichaConceito(faseAtualId);
+  });
+
+  btnFichaFechar?.addEventListener('click', () => {
+    if (modalFicha) modalFicha.hidden = true;
+  });
+
   btnResumoProxima?.addEventListener('click', () => {
     const proximaId = btnResumoProxima.dataset.proximaFaseId;
     if (!proximaId) return;
@@ -464,6 +549,7 @@ export function iniciarHud() {
   function iniciarTesteAnimado() {
     if (!cenaAtual) return;
     resultadoFixado = true;
+    resultadoRegistradoChave = null;
     cardFeedback.classList.remove('estado-invalido', 'estado-aviso');
     cardFeedback.classList.add('estado-valido');
     feedbackIcone.textContent = 'play_arrow';

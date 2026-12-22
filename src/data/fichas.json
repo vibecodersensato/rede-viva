@@ -1,0 +1,62 @@
+{
+  "fase-01": {
+    "titulo": "Primeira ligação",
+    "explicacao": "Uma rede só funciona quando existe um caminho contínuo ligando a central ao prédio que precisa de dados. Cada cabo comum leva até 2 pacotes por batida.",
+    "vidaReal": "Na sua casa, é o cabo que vem da rua até o modem: se o caminho estiver interrompido em qualquer ponto, nenhum site ou vídeo carrega."
+  },
+  "fase-02": {
+    "titulo": "Curvas e distância",
+    "explicacao": "Obstáculos no caminho obrigam os cabos a fazer curvas. Aqui no jogo, dar a volta custa mais moedas em cabos, mas não atrasa a chegada dos pacotes.",
+    "vidaReal": "Na vida real, além de custar mais material, um caminho muito longo também adiciona um pequeno atraso na resposta (como em chamadas de vídeo e jogos online)."
+  },
+  "fase-03": {
+    "titulo": "O roteador",
+    "explicacao": "Para dividir um caminho em 3 ou mais direções, é obrigatório colocar um roteador. Ele organiza para onde cada pacote segue sem limitar a passagem por conta própria.",
+    "vidaReal": "É como o roteador Wi-Fi da sua casa ou de uma empresa: ele recebe a conexão principal e distribui os dados entre celulares, computadores e TVs."
+  },
+  "fase-04": {
+    "titulo": "O gargalo",
+    "explicacao": "Quando muitos prédios dividem o mesmo cabo comum, passam mais pacotes do que ele aguenta. Os pacotes sobram, formam fila e podem se perder depois de esperar.",
+    "vidaReal": "É o que acontece quando várias pessoas assistem a vídeos ao mesmo tempo em uma internet simples: tudo fica lento ou começa a travar."
+  },
+  "fase-05": {
+    "titulo": "Fibra óptica",
+    "explicacao": "Uma escola pede 3 pacotes por batida, mais do que um único cabo comum suporta. A fibra leva até 6 pacotes por batida e resolve trechos com muito movimento.",
+    "vidaReal": "A fibra óptica real usa pulsos de luz dentro de fios bem finos para transportar muito mais dados ao mesmo tempo do que fios antigos de cobre."
+  },
+  "fase-06": {
+    "titulo": "Orçamento apertado",
+    "explicacao": "Você não precisa usar fibra em tudo. A rede fica bem mais barata quando a fibra vai só no trecho principal compartilhado e o cabo comum atende os ramais menores.",
+    "vidaReal": "As operadoras fazem exatamente isso: usam cabos de alta capacidade nas avenidas principais da cidade e ligam cada rua ou casa com trechos menores."
+  },
+  "fase-07": {
+    "titulo": "Antena além do rio",
+    "explicacao": "A antena precisa estar ligada por cabo, mas envia dados pelo ar para prédios a até 2 casas de distância, atravessando rios e outros obstáculos sem passar cabo por lá.",
+    "vidaReal": "É parecido com torres de celular ou rádio-enlaces que levam internet para bairros isolados, ilhas ou regiões onde é difícil cavar valas para cabos."
+  },
+  "fase-08": {
+    "titulo": "Antena cheia",
+    "explicacao": "Cada antena tem limite de 3 pacotes por batida somando todos os prédios que atende. Quando a demanda passa disso, é preciso dividir a carga entre duas antenas.",
+    "vidaReal": "Em estádios, shows ou salas muito cheias, uma única antena fica sobrecarregada e o sinal cai; por isso instalam vários pontos de acesso próximos."
+  },
+  "fase-09": {
+    "titulo": "Rota alternativa",
+    "explicacao": "Dois caminhos separados de cabo comum somam capacidade e dividem o fluxo de pacotes, permitindo atender uma escola inteira mesmo sem usar fibra.",
+    "vidaReal": "Grandes redes criam caminhos extras entre bairros e cidades para aliviar o tráfego em horários de pico, como abrir uma segunda pista em uma avenida."
+  },
+  "fase-10": {
+    "titulo": "Cabo rompido",
+    "explicacao": "Quando um trecho muito usado se rompe, os pacotes procuram automaticamente outra rota disponível. Sem caminho reserva, o prédio perde a conexão.",
+    "vidaReal": "Quando uma obra corta um cabo na rua, redes com caminhos redundantes desviam os dados por outro lado para hospitais, bancos e escolas não ficarem fora do ar."
+  },
+  "fase-11": {
+    "titulo": "Prioridade do hospital",
+    "explicacao": "Quando o trecho não aguenta todos ao mesmo tempo, a rede atende primeiro quem tem maior prioridade: hospital antes de escola, e escola antes de casa.",
+    "vidaReal": "É parecido com dar passagem à ambulância no trânsito: serviços críticos recebem prioridade para continuar funcionando mesmo em momentos de congestionamento."
+  },
+  "fase-12": {
+    "titulo": "Cidade inteira",
+    "explicacao": "Uma boa rede mistura todas as peças no lugar certo: fibra nos troncos movimentados, roteadores para distribuir, cabos comuns nos ramais e antenas para vencer barreiras.",
+    "vidaReal": "A internet real é uma grande combinação de cabos submarinos, fibra entre cidades, roteadores em bairros e antenas sem fio chegando até o seu aparelho."
+  }
+}

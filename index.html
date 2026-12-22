@@ -91,6 +91,10 @@
           </div>
           <ul id="objetivo-lista" class="objetivo-lista"></ul>
           <p id="objetivo-nota" class="objetivo-nota" hidden></p>
+          <button id="btn-ver-ficha" class="btn-secundario btn-ver-ficha" type="button">
+            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+            <span>Ver ficha do conceito</span>
+          </button>
         </aside>
 
         <section id="celula-feedback" class="card-feedback" aria-live="polite">
@@ -111,6 +115,7 @@
           </div>
 
           <div id="resumo-estrelas" class="resumo-estrelas"></div>
+          <div id="resumo-dica" class="resumo-dica" role="status" aria-live="polite" hidden></div>
           <div id="resumo-totais" class="resumo-totais"></div>
           <div id="resumo-gargalos" class="resumo-gargalos"></div>
 
@@ -132,6 +137,10 @@
           </div>
 
           <div class="modal-acoes">
+            <button id="btn-resumo-ficha" class="btn-secundario" type="button" hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">info</span>
+              <span>Ver ficha</span>
+            </button>
             <button id="btn-resumo-editar" class="btn-secundario" type="button">Voltar a editar</button>
             <button id="btn-resumo-repetir" class="btn-secundario" type="button">
               <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
@@ -212,6 +221,29 @@
           </label>
           <span id="mapa-professor-aviso" class="professor-aviso" hidden>Acesso livre ativo — progresso real preservado</span>
           <button id="btn-mapa-fechar" class="btn-secundario" type="button">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-ficha" class="modal-backdrop" hidden>
+      <div class="modal-card ficha-modal-card" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
+        <div class="ficha-cabecalho">
+          <span class="objetivo-tag" id="ficha-fase-tag">Conceito da fase</span>
+          <h2 id="ficha-titulo" class="modal-titulo">Conceito</h2>
+        </div>
+        <div id="ficha-conteudo">
+          <p id="ficha-explicacao" class="modal-texto ficha-explicacao"></p>
+          <div class="ficha-vida-real">
+            <strong class="ficha-vida-real-titulo">Na vida real</strong>
+            <p id="ficha-vida-real-texto" class="ficha-vida-real-texto"></p>
+          </div>
+        </div>
+        <div id="ficha-erro" class="badge-gargalo" role="alert" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+          <span id="ficha-erro-texto"></span>
+        </div>
+        <div class="modal-acoes">
+          <button id="btn-ficha-fechar" class="btn-primario" type="button">Entendi</button>
         </div>
       </div>
     </div>

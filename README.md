@@ -18,6 +18,13 @@ Um jogo educativo gratuito em visão isométrica para ajudar alunos, curiosos in
 
 ## Estado atual
 
+**Versão atual:** `1.0.0` (2026-12-22)
+
+- Efeitos sonoros leves sintetizados no navegador (liberados após o primeiro toque ou tecla), com controles de volume e silenciar salvos localmente.
+- Modo **Cidade livre** (20×20), liberado após a fase 6 (antena após a fase 7, ou pelo **Modo professor**), sem limite de moedas nem estrelas, com prédios editáveis e rompimento/restauração manual de cabos com destaque visual imediato.
+- Operação completa pelo teclado (setas/WASD, `Enter`/`Espaço`, `1`–`5`, `L`, `P`, `V`, `Z`/`Y`) e preferência **Movimento reduzido** salva localmente.
+- Seção de **Créditos e licenças** acessível pelo rodapé do **Mapa de fases**, com validação automática de todos os recursos.
+- Teste de cabo rompido automático e manual com indicador duplo (cor, ícone **X** e rótulo **ROMPIDO**) e resumo de impacto.
 - Persistência local no navegador (progresso, estrelas, melhores redes, última fase e montagem em andamento, cidade livre e preferências) com versionamento, aviso se o armazenamento estiver bloqueado e botão **Recomeçar progresso** com confirmação.
 - Dica automática após 3 falhas seguidas na mesma fase e 12 fichas curtas de conceito com explicação simples e nota **Na vida real** (reabríveis a qualquer momento e protegidas contra falhas de leitura sem perda de progresso).
 - Campanha jogável de 12 fases progressivas com até 3 estrelas por fase (máximo de 36), **Mapa de fases** com desbloqueio sequencial, critérios visíveis antes de ligar, preservação do maior recorde e **Modo professor** discreto para liberar qualquer fase em aula sem alterar o progresso real.

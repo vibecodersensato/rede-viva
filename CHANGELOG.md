@@ -2,10 +2,16 @@
 
 Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 
-## [Não lançado]
+## [1.0.0] - 2026-12-22
 
 ### Adicionado
 
+- Efeitos sonoros leves sintetizados no próprio navegador (sem arquivos pesados externos), liberados somente após o primeiro toque ou tecla, com controles de **Volume** e **Silenciar** salvos localmente e creditados na seção de créditos.
+- Modo **Cidade livre** (20×20), liberado ao vencer a fase 6 (ou pelo **Modo professor**), sem limite de moedas, objetivo ou estrelas, permitindo posicionar e remover prédios (casa, escola e hospital), usar as peças já aprendidas (liberando antena após a fase 7) e romper ou restaurar cabos manualmente com destaque visual imediato durante a edição.
+- Operação completa pelo teclado (setas/WASD para navegar, `Enter`/`Espaço` para confirmar, `1`–`5` para trocar peça, `L` para ligar/encerrar, `P` para pausar, `V` para velocidade, `Z`/`Y` para desfazer/refazer), sem conflitar com modais ou campos de entrada.
+- Preferência **Movimento reduzido** (respeitando também a configuração do aparelho e salva localmente), simplificando o deslocamento dos pacotes e transições sem perder os alertas e números de gargalo e entrega.
+- Seção de **Créditos e licenças** acessível pelo rodapé do **Mapa de fases**, listando recursos visuais, tipografia, ícones e áudio com autor e licença, acompanhada de validação automática.
+- Teste de cabo rompido automático (fases com redundância, como a fase 10) e manual (cidade livre), com marcador visual duplo (cor de alerta, emblema **X** e rótulo **ROMPIDO**) e aviso de impacto no resumo final (desvio pela rota alternativa ou perdas).
 - Persistência local no navegador com chaves versionadas (`rede-viva:`): salva e restaura automaticamente fases vencidas, estrelas, melhores redes, última fase e montagem em andamento, estrutura da cidade livre e preferências, com recuperação segura de dados antigos/corrompidos, aviso caso o armazenamento esteja indisponível e opção **Recomeçar progresso** com confirmação que apaga apenas as chaves do próprio jogo.
 - Dica automática exibida a partir da 3ª tentativa seguida sem cumprir o objetivo na mesma fase (apontando prédio sem entrega, gargalo ou orientação da fase) e zerada ao vencer ou trocar de fase.
 - Fichas curtas de conceito para todas as 12 fases, com explicação simples sem jargões e nota comparativa **Na vida real**, podendo ser abertas ao vencer ou reabertas a qualquer momento, com aviso seguro em caso de falha de leitura sem perder progresso.
@@ -21,3 +27,7 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 - Núcleo de simulação determinística de 30 batidas com roteamento por caminho mais curto, filas com limite de espera de 5 batidas, capacidade por trecho/antena, prioridade hospital > escola > casa e suporte a cabo rompido.
 - Montagem do grafo de rede com regra de roteador para 3 ou mais saídas e alcance em cruz da antena.
 - Cálculo de custo em moedas, avaliação das 3 estrelas e verificador automático de fases com fases-modelo e suíte de testes automatizados.
+
+### Corrigido
+
+- Ordenação isométrica de cabos e peças em relação aos prédios: cabos passando por trás de um prédio agora ficam corretamente ocultos pelo volume dele.

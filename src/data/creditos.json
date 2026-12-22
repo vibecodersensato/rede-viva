@@ -46,5 +46,13 @@
     "autor": "Google",
     "licenca": "Apache License 2.0",
     "arquivo": "assets/fonts/material-symbols-outlined/LICENSE.txt"
+  },
+  {
+    "id": "efeitos-sonoros-sintetizados",
+    "categoria": "audio",
+    "nome": "Efeitos sonoros sintetizados (Web Audio)",
+    "autor": "Equipe Rede Viva",
+    "licenca": "Próprio do projeto (síntese procedural)",
+    "arquivo": "src/logic/audio.js"
   }
 ]

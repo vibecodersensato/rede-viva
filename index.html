@@ -249,6 +249,13 @@
               <input id="toggle-movimento-reduzido" type="checkbox" />
               <span>Movimento reduzido</span>
             </label>
+            <div class="audio-controles" role="group" aria-label="Controles de som">
+              <button id="btn-audio-mudo" class="btn-secundario btn-audio-mudo" type="button" aria-pressed="false">Som ativo</button>
+              <label class="audio-volume-label" for="input-audio-volume">
+                <span>Volume</span>
+                <input id="input-audio-volume" type="range" min="0" max="100" step="5" value="70" />
+              </label>
+            </div>
           </div>
           <span id="mapa-professor-aviso" class="professor-aviso" hidden>Acesso livre ativo — progresso real preservado</span>
           <div class="mapa-rodape-acoes">

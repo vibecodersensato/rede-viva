@@ -1029,6 +1029,30 @@ body {
   align-items: center;
 }
 
+.audio-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-audio-mudo {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.audio-volume-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.audio-volume-label input[type="range"] {
+  width: 84px;
+}
+
 [data-somente-livre="true"][hidden] {
   display: none;
 }

@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste projeto são documentadas neste arquivo.
 
 ### Adicionado
 
+- Persistência local no navegador com chaves versionadas (`rede-viva:`): salva e restaura automaticamente fases vencidas, estrelas, melhores redes, última fase e montagem em andamento, estrutura da cidade livre e preferências, com recuperação segura de dados antigos/corrompidos, aviso caso o armazenamento esteja indisponível e opção **Recomeçar progresso** com confirmação que apaga apenas as chaves do próprio jogo.
 - Dica automática exibida a partir da 3ª tentativa seguida sem cumprir o objetivo na mesma fase (apontando prédio sem entrega, gargalo ou orientação da fase) e zerada ao vencer ou trocar de fase.
 - Fichas curtas de conceito para todas as 12 fases, com explicação simples sem jargões e nota comparativa **Na vida real**, podendo ser abertas ao vencer ou reabertas a qualquer momento, com aviso seguro em caso de falha de leitura sem perder progresso.
 - Campanha completa de 12 fases progressivas (primeira ligação, curvas e distância, roteador, gargalo, fibra óptica, orçamento apertado, antena além do rio, antena cheia, rota alternativa, cabo rompido automático, prioridade do hospital e cidade inteira) com até 3 estrelas por fase (total de 36), exibição de objetivo e critérios antes de ligar, preservação do maior recorde de estrelas/melhor rede e botão **Próxima fase** após vencer.

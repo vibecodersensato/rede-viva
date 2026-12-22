@@ -162,6 +162,7 @@ export class JogoScene extends Phaser.Scene {
     this.celulaDestacada = null;
     this.mapaVisual.renderizar(fase);
     this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
+    this.renderizarRompidosEdicao();
 
     const { largura, altura } = fase.mapa;
     this.bounds = getMapBounds(largura, altura);
@@ -202,6 +203,7 @@ export class JogoScene extends Phaser.Scene {
     this.celulaDestacada = null;
     this.mapaVisual.renderizar(fase);
     this.mapaVisual.renderizarPecas(fase, this.estadoRede.pecas, this.estadoRede.avisos);
+    this.renderizarRompidosEdicao();
 
     const { largura, altura } = fase.mapa;
     this.bounds = getMapBounds(largura, altura);
@@ -214,6 +216,28 @@ export class JogoScene extends Phaser.Scene {
     this.emitirEstadoPlayback();
     this.callbacks.onZoomChange?.(NIVEIS_ZOOM[this.zoomIndex]);
     this.callbacks.onCellHighlight?.(null);
+  }
+
+  renderizarRompidosEdicao() {
+    if (!this.rompidos || this.rompidos.length === 0) {
+      this.mapaVisual.renderizarRompidos([]);
+      return;
+    }
+    const detalhes = this.rompidos
+      .map((id) => {
+        const partes = id.split('<->');
+        if (partes.length !== 2) return null;
+        const [x1, y1] = partes[0].split(',').map(Number);
+        const [x2, y2] = partes[1].split(',').map(Number);
+        if (![x1, y1, x2, y2].every(Number.isFinite)) return null;
+        return {
+          id,
+          dePos: { x: x1, y: y1 },
+          paraPos: { x: x2, y: y2 },
+        };
+      })
+      .filter(Boolean);
+    this.mapaVisual.renderizarRompidos(detalhes);
   }
 
   emitirCidadeLivre() {
@@ -286,6 +310,7 @@ export class JogoScene extends Phaser.Scene {
   encerrarSimulacao() {
     this.playback = encerrarPlayback();
     this.mapaVisual.limparSimulacao();
+    this.renderizarRompidosEdicao();
     this.emitirEstadoPlayback();
   }
 
@@ -435,6 +460,7 @@ export class JogoScene extends Phaser.Scene {
         row
       );
       this.rompidos = res.rompidos;
+      this.renderizarRompidosEdicao();
       this.emitirCidadeLivre();
       if (dentro) {
         this.celulaDestacada = { col, row };

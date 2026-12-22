@@ -12,6 +12,7 @@ import {
   salvarProgressoLocal,
   salvarUltimaFaseLocal,
 } from '../logic/armazenamento.js';
+import { criarGerenciadorAudio } from '../logic/audio.js';
 import { avaliarEstrelas } from '../logic/avaliacao.js';
 import { carregarCreditos } from '../logic/creditos.js';
 import {
@@ -53,6 +54,8 @@ export function iniciarHud() {
   const btnAbrirMapa = document.getElementById('btn-abrir-mapa');
   const btnAbrirCidadeLivre = document.getElementById('btn-abrir-cidade-livre');
   const toggleMovimentoReduzido = document.getElementById('toggle-movimento-reduzido');
+  const btnAudioMudo = document.getElementById('btn-audio-mudo');
+  const inputAudioVolume = document.getElementById('input-audio-volume');
   const botoesSomenteLivre = Array.from(document.querySelectorAll('[data-somente-livre="true"]'));
   const btnAbrirCreditos = document.getElementById('btn-abrir-creditos');
   const modalCreditos = document.getElementById('modal-creditos');
@@ -157,6 +160,28 @@ export function iniciarHud() {
     }
   }
   aplicarMovimentoReduzido(preferencias.movimentoReduzido);
+
+  const audio = criarGerenciadorAudio(preferencias);
+
+  function atualizarControlesAudio() {
+    const est = audio.getEstado();
+    if (btnAudioMudo) {
+      btnAudioMudo.textContent = est.mudo ? 'Silenciado' : 'Som ativo';
+      btnAudioMudo.setAttribute('aria-pressed', String(est.mudo));
+    }
+    if (inputAudioVolume) {
+      inputAudioVolume.value = String(Math.round(est.volume * 100));
+    }
+  }
+  atualizarControlesAudio();
+
+  const desbloquearAudioNoPrimeiroGesto = () => {
+    audio.desbloquear();
+    window.removeEventListener('pointerdown', desbloquearAudioNoPrimeiroGesto);
+    window.removeEventListener('keydown', desbloquearAudioNoPrimeiroGesto);
+  };
+  window.addEventListener('pointerdown', desbloquearAudioNoPrimeiroGesto, { passive: true });
+  window.addEventListener('keydown', desbloquearAudioNoPrimeiroGesto, { passive: true });
   let estadoTentativas = criarEstadoTentativas(FASES[0].id);
   let faseAtualId = FASES[0].id;
   let resultadoRegistradoChave = null;
@@ -606,6 +631,15 @@ export function iniciarHud() {
       },
       onCellConfirm(info) {
         atualizarFeedback(info, true);
+        if (!info.valida) {
+          audio.tocarEfeito('erro');
+        } else if (info.acao === 'remover') {
+          audio.tocarEfeito('remover');
+        } else if (info.acao === 'romper') {
+          audio.tocarEfeito('romper');
+        } else {
+          audio.tocarEfeito('colocar');
+        }
       },
       onPlaybackChange(playback, fase, rede) {
         atualizarControlesPlayback(playback, fase, rede);
@@ -701,6 +735,27 @@ export function iniciarHud() {
 
   toggleMovimentoReduzido?.addEventListener('change', (e) => {
     aplicarMovimentoReduzido(Boolean(e.target.checked));
+  });
+
+  btnAudioMudo?.addEventListener('click', () => {
+    audio.desbloquear();
+    const novoMudo = audio.alternarMudo();
+    preferencias = { ...preferencias, mudo: novoMudo };
+    atualizarControlesAudio();
+    if (storageOk) {
+      salvarPreferenciasLocal(preferencias);
+    }
+    if (!novoMudo) audio.tocarEfeito('colocar');
+  });
+
+  inputAudioVolume?.addEventListener('input', (e) => {
+    audio.desbloquear();
+    const novoVol = audio.definirVolume(Number(e.target.value) / 100);
+    preferencias = { ...preferencias, volume: novoVol };
+    atualizarControlesAudio();
+    if (storageOk) {
+      salvarPreferenciasLocal(preferencias);
+    }
   });
 
   window.addEventListener('keydown', (e) => {

@@ -186,6 +186,26 @@
             <span class="peca-nome">Remover</span>
             <span class="peca-custo">devolve</span>
           </button>
+          <button class="peca-item" type="button" data-peca="casa" data-somente-livre="true" role="radio" aria-checked="false" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">home</span>
+            <span class="peca-nome">Casa</span>
+            <span class="peca-custo">prédio</span>
+          </button>
+          <button class="peca-item" type="button" data-peca="escola" data-somente-livre="true" role="radio" aria-checked="false" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">school</span>
+            <span class="peca-nome">Escola</span>
+            <span class="peca-custo">prédio</span>
+          </button>
+          <button class="peca-item" type="button" data-peca="hospital" data-somente-livre="true" role="radio" aria-checked="false" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">local_hospital</span>
+            <span class="peca-nome">Hospital</span>
+            <span class="peca-custo">prédio</span>
+          </button>
+          <button class="peca-item peca-remover" type="button" data-peca="romper" data-somente-livre="true" role="radio" aria-checked="false" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+            <span class="peca-nome">Romper</span>
+            <span class="peca-custo">cabo</span>
+          </button>
         </div>
         <div class="resumo-grupo" aria-label="Resumo da rede">
           <div class="saldo-indicador" aria-label="Saldo restante">
@@ -220,12 +240,19 @@
         <div id="mapa-fases-grade" class="mapa-fases-grade"></div>
 
         <div class="mapa-rodape">
-          <label class="professor-toggle" for="toggle-modo-professor">
-            <input id="toggle-modo-professor" type="checkbox" />
-            <span>Modo professor (liberar todas as fases nesta sessão)</span>
-          </label>
+          <div class="mapa-opcoes">
+            <label class="professor-toggle" for="toggle-modo-professor">
+              <input id="toggle-modo-professor" type="checkbox" />
+              <span>Modo professor (liberar todas as fases nesta sessão)</span>
+            </label>
+            <label class="professor-toggle" for="toggle-movimento-reduzido">
+              <input id="toggle-movimento-reduzido" type="checkbox" />
+              <span>Movimento reduzido</span>
+            </label>
+          </div>
           <span id="mapa-professor-aviso" class="professor-aviso" hidden>Acesso livre ativo — progresso real preservado</span>
           <div class="mapa-rodape-acoes">
+            <button id="btn-abrir-cidade-livre" class="btn-secundario" type="button">Cidade livre</button>
             <button id="btn-abrir-creditos" class="btn-secundario" type="button">Créditos</button>
             <button id="btn-recomecar-progresso" class="btn-secundario btn-recomecar" type="button">Recomeçar progresso</button>
             <button id="btn-mapa-fechar" class="btn-secundario" type="button">Fechar</button>

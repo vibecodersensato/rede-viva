@@ -177,7 +177,7 @@ export class MapaIsometrico {
     this.pecasObjetos = [];
   }
 
-  renderizarSimulacao(snapshot) {
+  renderizarSimulacao(snapshot, opcoes = {}) {
     if (!snapshot) {
       this.limparSimulacao();
       return;
@@ -206,7 +206,9 @@ export class MapaIsometrico {
     }
 
     // 2. Pacotes circulando ao longo das rotas ativas da batida
-    const progresso = Math.max(0, Math.min(1, snapshot.progresso ?? 0));
+    const progresso = opcoes.movimentoReduzido
+      ? 0.5
+      : Math.max(0, Math.min(1, snapshot.progresso ?? 0));
     for (const fluxo of snapshot.fluxos ?? []) {
       const coords = fluxo.rotaCoords ?? [];
       if (coords.length < 2) continue;

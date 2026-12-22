@@ -3,6 +3,7 @@ import {
   TILE_WIDTH,
   getCellDepth,
   getCellTerrain,
+  getPieceDepth,
   gridToIso,
 } from '../logic/isometric.js';
 
@@ -128,7 +129,7 @@ export class MapaIsometrico {
   constructor(scene) {
     this.scene = scene;
     this.sprites = [];
-    this.pecasLayer = scene.add.graphics();
+    this.pecasObjetos = [];
     this.fluxoLayer = scene.add.graphics();
     this.avisosLayer = scene.add.graphics();
     this.gargaloLayer = scene.add.graphics();
@@ -162,11 +163,18 @@ export class MapaIsometrico {
       sprite.destroy();
     }
     this.sprites = [];
-    this.pecasLayer.clear();
+    this.limparPecas();
     this.avisosLayer.clear();
     this.limparSimulacao();
     this.cursor.clear();
     this.cursor.setVisible(false);
+  }
+
+  limparPecas() {
+    for (const obj of this.pecasObjetos) {
+      obj.destroy();
+    }
+    this.pecasObjetos = [];
   }
 
   renderizarSimulacao(snapshot) {
@@ -348,7 +356,7 @@ export class MapaIsometrico {
   }
 
   renderizarPecas(fase, pecas = [], avisos = []) {
-    this.pecasLayer.clear();
+    this.limparPecas();
     this.avisosLayer.clear();
 
     const mapaPecas = new Map();
@@ -360,8 +368,10 @@ export class MapaIsometrico {
     const temOcupante = (x, y) =>
       mapaPecas.has(`${x},${y}`) || predios.some((p) => p.x === x && p.y === y);
 
-    // 1. Ligações ortogonais entre peças e prédios vizinhos
+    // Cada peca e seus meios-segmentos sao desenhados na profundidade isometrica da propria celula
+    // para que predios a frente ocultem corretamente os cabos atras deles.
     for (const peca of pecas) {
+      const layer = this.scene.add.graphics();
       const pos = gridToIso(peca.x, peca.y);
       const cx = pos.x;
       const cy = pos.y + TILE_HEIGHT / 2;
@@ -375,6 +385,7 @@ export class MapaIsometrico {
               : 0x404751;
       const espessura = peca.tipo === 'fibra' ? 4 : 3;
 
+      // 1. Meios-segmentos ortogonais para pecas e predios vizinhos
       for (const [dx, dy] of [
         [1, 0],
         [-1, 0],
@@ -387,46 +398,41 @@ export class MapaIsometrico {
         const pViz = gridToIso(nx, ny);
         const mx = (cx + pViz.x) / 2;
         const my = (cy + (pViz.y + TILE_HEIGHT / 2)) / 2;
-        this.pecasLayer.lineStyle(espessura, corLinha, 1);
-        this.pecasLayer.beginPath();
-        this.pecasLayer.moveTo(cx, cy);
-        this.pecasLayer.lineTo(mx, my);
-        this.pecasLayer.strokePath();
+        layer.lineStyle(espessura, corLinha, 1);
+        layer.beginPath();
+        layer.moveTo(cx, cy);
+        layer.lineTo(mx, my);
+        layer.strokePath();
       }
-    }
 
-    // 2. Desenho de cada peça
-    for (const peca of pecas) {
-      const pos = gridToIso(peca.x, peca.y);
-      const cx = pos.x;
-      const cy = pos.y + TILE_HEIGHT / 2;
-
+      // 2. Desenho do no da peca
       if (peca.tipo === 'cabo-comum') {
-        this.pecasLayer.fillStyle(0x404751, 1);
-        this.pecasLayer.fillCircle(cx, cy, 4);
+        layer.fillStyle(0x404751, 1);
+        layer.fillCircle(cx, cy, 4);
       } else if (peca.tipo === 'fibra') {
-        this.pecasLayer.fillStyle(0x00b4d8, 1);
-        this.pecasLayer.fillCircle(cx, cy, 5);
-        this.pecasLayer.lineStyle(2, 0xffffff, 0.9);
-        this.pecasLayer.strokeCircle(cx, cy, 5);
+        layer.fillStyle(0x00b4d8, 1);
+        layer.fillCircle(cx, cy, 5);
+        layer.lineStyle(2, 0xffffff, 0.9);
+        layer.strokeCircle(cx, cy, 5);
       } else if (peca.tipo === 'roteador') {
-        this.pecasLayer.fillStyle(0x005e96, 1);
-        this.pecasLayer.fillRoundedRect(cx - 10, cy - 8, 20, 14, 3);
-        this.pecasLayer.lineStyle(2, 0xffffff, 0.9);
-        this.pecasLayer.strokeRoundedRect(cx - 10, cy - 8, 20, 14, 3);
-        this.pecasLayer.fillStyle(0x00b4d8, 1);
-        this.pecasLayer.fillCircle(cx - 4, cy - 1, 2);
-        this.pecasLayer.fillCircle(cx + 4, cy - 1, 2);
+        layer.fillStyle(0x005e96, 1);
+        layer.fillRoundedRect(cx - 10, cy - 8, 20, 14, 3);
+        layer.lineStyle(2, 0xffffff, 0.9);
+        layer.strokeRoundedRect(cx - 10, cy - 8, 20, 14, 3);
+        layer.fillStyle(0x00b4d8, 1);
+        layer.fillCircle(cx - 4, cy - 1, 2);
+        layer.fillCircle(cx + 4, cy - 1, 2);
       } else if (peca.tipo === 'antena') {
-        this.pecasLayer.fillStyle(0xd97706, 1);
-        this.pecasLayer.fillRect(cx - 2, cy - 22, 4, 22);
-        this.pecasLayer.fillCircle(cx, cy - 22, 5);
-        this.pecasLayer.lineStyle(2, 0x00b4d8, 0.85);
-        this.pecasLayer.strokeCircle(cx, cy - 22, 10);
+        layer.fillStyle(0xd97706, 1);
+        layer.fillRect(cx - 2, cy - 22, 4, 22);
+        layer.fillCircle(cx, cy - 22, 5);
+        layer.lineStyle(2, 0x00b4d8, 0.85);
+        layer.strokeCircle(cx, cy - 22, 10);
       }
-    }
 
-    this.pecasLayer.setDepth(5000);
+      layer.setDepth(getPieceDepth(peca.x, peca.y));
+      this.pecasObjetos.push(layer);
+    }
 
     // 3. Marcadores visuais de aviso (cor + simbolo)
     for (const aviso of avisos) {

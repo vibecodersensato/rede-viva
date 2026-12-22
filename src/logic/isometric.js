@@ -45,6 +45,14 @@ export function getCellDepth(col, row, layer = 0) {
 }
 
 /**
+ * Calcula a profundidade isometrica de uma peca ou trecho de cabo sobre o chao.
+ * Fica acima do terreno (layer 0) e abaixo dos predios da mesma celula ou a frente (layer 1).
+ */
+export function getPieceDepth(col, row) {
+  return getCellDepth(col, row, 0.5);
+}
+
+/**
  * Calcula os limites do mapa isometrico em coordenadas de mundo.
  */
 export function getMapBounds(largura, altura) {

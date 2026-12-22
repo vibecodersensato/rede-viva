@@ -113,11 +113,27 @@ export class JogoScene extends Phaser.Scene {
     }
   }
 
-  carregarMapa(idMapa) {
+  carregarMapa(idMapa, pecasIniciais = null) {
     if (!MAPAS_DISPONIVEIS[idMapa]) return;
     this.mapaAtualId = idMapa;
     const fase = this.getFaseAtual();
-    this.historico = criarHistorico(fase);
+    let historicoInicial = criarHistorico(fase);
+    if (Array.isArray(pecasIniciais) && pecasIniciais.length > 0) {
+      let estado = historicoInicial.presente;
+      for (const peca of pecasIniciais) {
+        if (!peca || typeof peca.tipo !== 'string') continue;
+        const res = tentarAplicarAcao(fase, estado, peca.tipo, peca.x, peca.y);
+        if (res.ok && res.estado) {
+          estado = res.estado;
+        }
+      }
+      historicoInicial = {
+        passado: [],
+        presente: estado,
+        futuro: [],
+      };
+    }
+    this.historico = historicoInicial;
     this.estadoRede = this.historico.presente;
     this.playback = encerrarPlayback();
     this.celulaDestacada = null;

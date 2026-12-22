@@ -56,6 +56,11 @@
         </div>
       </header>
 
+      <div id="aviso-armazenamento" class="aviso-armazenamento" role="alert" hidden>
+        <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+        <span>O armazenamento local deste navegador está indisponível. Você pode jogar normalmente, mas o progresso não será salvo ao fechar.</span>
+      </div>
+
       <main class="area-mapa">
         <div id="game-root" class="game-root" aria-label="Mapa isométrico da cidade"></div>
 
@@ -220,7 +225,10 @@
             <span>Modo professor (liberar todas as fases nesta sessão)</span>
           </label>
           <span id="mapa-professor-aviso" class="professor-aviso" hidden>Acesso livre ativo — progresso real preservado</span>
-          <button id="btn-mapa-fechar" class="btn-secundario" type="button">Fechar</button>
+          <div class="mapa-rodape-acoes">
+            <button id="btn-recomecar-progresso" class="btn-secundario btn-recomecar" type="button">Recomeçar progresso</button>
+            <button id="btn-mapa-fechar" class="btn-secundario" type="button">Fechar</button>
+          </div>
         </div>
       </div>
     </div>
@@ -244,6 +252,17 @@
         </div>
         <div class="modal-acoes">
           <button id="btn-ficha-fechar" class="btn-primario" type="button">Entendi</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-recomecar" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-recomecar-titulo">
+        <h2 id="modal-recomecar-titulo" class="modal-titulo">Recomeçar todo o progresso?</h2>
+        <p class="modal-texto">Suas estrelas, fases vencidas, melhores redes e montagens em andamento deste jogo serão apagadas neste aparelho.</p>
+        <div class="modal-acoes">
+          <button id="btn-recomecar-cancelar" class="btn-secundario" type="button">Cancelar</button>
+          <button id="btn-recomecar-confirmar" class="btn-primario" type="button">Apagar progresso</button>
         </div>
       </div>
     </div>

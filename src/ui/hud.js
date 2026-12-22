@@ -1,3 +1,13 @@
+import {
+  armazenamentoDisponivel,
+  carregarMontagensLocal,
+  carregarProgressoLocal,
+  carregarUltimaFaseLocal,
+  limparDadosRedeViva,
+  salvarMontagemFase,
+  salvarProgressoLocal,
+  salvarUltimaFaseLocal,
+} from '../logic/armazenamento.js';
 import { avaliarEstrelas } from '../logic/avaliacao.js';
 import {
   criarEstadoTentativas,
@@ -37,6 +47,11 @@ export function iniciarHud() {
   const faseSubtitulo = document.getElementById('fase-subtitulo');
   const btnAbrirMapa = document.getElementById('btn-abrir-mapa');
   const topoEstrelasBadge = document.getElementById('topo-estrelas-badge');
+  const avisoArmazenamento = document.getElementById('aviso-armazenamento');
+  const btnRecomecarProgresso = document.getElementById('btn-recomecar-progresso');
+  const modalRecomecar = document.getElementById('modal-recomecar');
+  const btnRecomecarCancelar = document.getElementById('btn-recomecar-cancelar');
+  const btnRecomecarConfirmar = document.getElementById('btn-recomecar-confirmar');
   const cardObjetivo = document.getElementById('card-objetivo');
   const objetivoFaseNum = document.getElementById('objetivo-fase-num');
   const objetivoEstrelasAtuais = document.getElementById('objetivo-estrelas-atuais');
@@ -101,10 +116,17 @@ export function iniciarHud() {
   let cenaAtual = null;
   let resultadoFixado = false;
   let modoPlaybackAtual = 'inativo';
-  let progresso = criarProgressoInicial();
+  const storageOk = armazenamentoDisponivel();
+  if (avisoArmazenamento) {
+    avisoArmazenamento.hidden = storageOk;
+  }
+
+  let progresso = storageOk ? carregarProgressoLocal() : criarProgressoInicial();
+  let montagensSalvas = storageOk ? carregarMontagensLocal() : {};
   let estadoTentativas = criarEstadoTentativas(FASES[0].id);
   let faseAtualId = FASES[0].id;
   let resultadoRegistradoChave = null;
+  let restaurandoBoot = true;
 
   function abrirFichaConceito(idFase) {
     if (!modalFicha) return;
@@ -175,7 +197,8 @@ export function iniciarHud() {
   const painelMapa = criarPainelMapaFases({
     onSelecionarFase(idFase) {
       painelMapa.fechar();
-      cenaAtual?.carregarMapa(idFase);
+      const pecas = montagensSalvas[idFase]?.pecas ?? null;
+      cenaAtual?.carregarMapa(idFase, pecas);
     },
     onAlternarModoProfessor(ativo) {
       progresso = alternarModoProfessor(progresso, ativo);
@@ -213,6 +236,9 @@ export function iniciarHud() {
       if (resultadoRegistradoChave !== chave) {
         resultadoRegistradoChave = chave;
         progresso = registrarResultadoFase(progresso, fase.id, avaliacao, rede);
+        if (storageOk) {
+          salvarProgressoLocal(progresso);
+        }
         estadoTentativas = registrarTentativa(estadoTentativas, fase.id, {
           objetivoCumprido: avaliacao.objetivoCumprido,
         });
@@ -460,12 +486,21 @@ export function iniciarHud() {
         resultadoRegistradoChave = null;
         faseAtualId = fase.id;
         estadoTentativas = criarEstadoTentativas(fase.id);
+        if (storageOk && !restaurandoBoot) {
+          salvarUltimaFaseLocal(fase.id);
+        }
         faseSubtitulo.textContent = fase.nome;
         saldoValor.textContent = fase.orcamento > 0 ? String(fase.orcamento) : 'Livre';
         atualizarBadgeTopo();
         atualizarCardObjetivo(fase);
       },
       onNetworkChange(estadoRede) {
+        if (storageOk && !restaurandoBoot && faseAtualId) {
+          montagensSalvas[faseAtualId] = {
+            pecas: (estadoRede.pecas ?? []).map((p) => ({ ...p })),
+          };
+          salvarMontagemFase(faseAtualId, estadoRede.pecas ?? []);
+        }
         saldoValor.textContent = estadoRede.orcamentoIlimitado ? 'Livre' : String(estadoRede.saldo);
         gastoValor.textContent = String(estadoRede.gasto ?? 0);
         pendentesValor.textContent = String(estadoRede.pendencias?.pendentes?.length ?? 0);
@@ -507,13 +542,34 @@ export function iniciarHud() {
       },
     });
 
-    const faseInicial = scene.getFaseAtual();
-    faseAtualId = faseInicial.id;
-    faseSubtitulo.textContent = faseInicial.nome;
-    saldoValor.textContent = faseInicial.orcamento > 0 ? String(faseInicial.orcamento) : 'Livre';
-    atualizarBadgeTopo();
-    atualizarCardObjetivo(faseInicial);
+    const ultimaId = storageOk ? carregarUltimaFaseLocal() : null;
+    const idxUltima = ultimaId ? obterIndiceFase(ultimaId) : -1;
+    const destinoBoot =
+      idxUltima >= 0 && faseLiberada(progresso, idxUltima) ? ultimaId : FASES[0].id;
+    const pecasBoot = montagensSalvas[destinoBoot]?.pecas ?? null;
+
+    restaurandoBoot = false;
+    cenaAtual.carregarMapa(destinoBoot, pecasBoot);
   }
+
+  btnRecomecarProgresso?.addEventListener('click', () => {
+    if (modalRecomecar) modalRecomecar.hidden = false;
+  });
+
+  btnRecomecarCancelar?.addEventListener('click', () => {
+    if (modalRecomecar) modalRecomecar.hidden = true;
+  });
+
+  btnRecomecarConfirmar?.addEventListener('click', () => {
+    if (modalRecomecar) modalRecomecar.hidden = true;
+    limparDadosRedeViva();
+    progresso = criarProgressoInicial();
+    montagensSalvas = {};
+    estadoTentativas = criarEstadoTentativas(FASES[0].id);
+    painelMapa.fechar();
+    cenaAtual?.carregarMapa(FASES[0].id, []);
+    atualizarBadgeTopo();
+  });
 
   btnAbrirMapa?.addEventListener('click', () => {
     painelMapa.abrir(progresso, faseAtualId);

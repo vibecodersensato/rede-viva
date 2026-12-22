@@ -5,6 +5,7 @@ import {
   clampCameraTarget,
   getCellDepth,
   getMapBounds,
+  getPieceDepth,
   gridToIso,
   isoToGrid,
   validarCelula,
@@ -43,6 +44,20 @@ describe('isometrico', () => {
       expect(meio).toBeLessThan(frente);
       expect(getCellDepth(2, 2, 1)).toBeGreaterThan(getCellDepth(2, 2, 0));
     }
+  });
+
+  it('posiciona pecas e cabos atras ou na frente dos predios conforme profundidade', () => {
+    const escolaProfundidade = getCellDepth(4, 2, 1);
+    const caboAtras = getPieceDepth(4, 1);
+    const caboAoLadoAtras = getPieceDepth(3, 2);
+    const caboNaFrente = getPieceDepth(4, 3);
+    const caboAoLadoFrente = getPieceDepth(5, 2);
+
+    expect(caboAtras).toBeGreaterThan(getCellDepth(4, 1, 0));
+    expect(caboAtras).toBeLessThan(escolaProfundidade);
+    expect(caboAoLadoAtras).toBeLessThan(escolaProfundidade);
+    expect(caboNaFrente).toBeGreaterThan(escolaProfundidade);
+    expect(caboAoLadoFrente).toBeGreaterThan(escolaProfundidade);
   });
 
   it('limita alvo da camera para manter o mapa visivel', () => {
